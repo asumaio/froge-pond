@@ -54,6 +54,16 @@ sudo systemctl enable --now pond
 
 Then put a reverse proxy with HTTPS in front, using `deploy/Caddyfile` or `deploy/nginx.conf`.
 
+### Automatic updates
+
+To have the VPS pull new commits from `main` every 2 minutes and restart the site, run once on the server:
+
+```bash
+cd /opt/pond && sudo git pull && sudo bash deploy/install-autoupdate.sh
+```
+
+Check it with `systemctl list-timers pond-update.timer` and `journalctl -u pond-update`. Changes to the files in `deploy/` are not applied automatically; run the installer again. Anything pushed to `main` ends up running on the server, so protect the GitHub account with two-factor authentication.
+
 ## Status script (Windows)
 
 1. Copy `agent/config.example.json` to `agent/config.json`.
