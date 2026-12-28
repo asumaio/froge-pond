@@ -10,6 +10,7 @@ const Scene = (() => {
   let ripples = [], drops = [], hearts = [], notes = [], shooting = null, fish = null;
   const flies = Array.from({ length: 60 }, () => ({ px: 0, py: 0, x: 0, y: 0, gone: 0 }));
   let flicker = 0;
+  let duck = null; // { img, x, y } while it swims by
 
   const rand = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -213,6 +214,9 @@ const Scene = (() => {
       }
     }
 
+    // drawn before the lantern, radio and reeds, so the duck swims behind them
+    if (duck) ctx.drawImage(duck.img, Math.round(duck.x) - 8, Math.round(duck.y) - 9);
+
     // lantern: lit when I'm online
     const [lx, ly] = [spots.lantern[0] * W, spots.lantern[1] * H];
     const lit = state.online && !(t < flicker && Math.floor(t / 70) % 2);
@@ -319,6 +323,7 @@ const Scene = (() => {
 
   return {
     resize, draw, drawEffects, bob, splash,
+    setDuck: (d) => (duck = d),
     notes: () => note(now(), true),
     flickerLantern: () => (flicker = now() + 600),
     shootingStar: (x, y) => (shooting = { x, y, t: now() }),

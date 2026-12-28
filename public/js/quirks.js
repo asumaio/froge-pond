@@ -83,7 +83,7 @@ const DUCK = [
 ];
 const duck = Object.assign(document.createElement("button"), { type: "button", id: "duck", title: "a duck", hidden: true });
 const duckArt = Object.assign(document.createElement("canvas"), { width: 16, height: DUCK.length });
-duck.append(duckArt);
+// the button is only the click area; the scene canvas paints the duck
 duck.setAttribute("aria-label", "Poke the duck");
 $("#pond").append(duck);
 DUCK.forEach((row, y) => [...row].forEach((c, x) => {
@@ -97,8 +97,10 @@ let swim = null;
 function swimStep(t) {
   if (!swim) return;
   const k = (t - swim.start) / 22000;
-  if (k >= 1 || !fx.checked) { swim = null; duck.hidden = true; return callDuck(); }
-  place(duck, -16 + k * (layout.W + 32), layout.hz + 14 + Math.sin(t / 300));
+  if (k >= 1 || !fx.checked) { swim = null; duck.hidden = true; Scene.setDuck(null); return callDuck(); }
+  const x = -16 + k * (layout.W + 32), y = layout.hz + 14 + Math.sin(t / 300);
+  place(duck, x, y);
+  Scene.setDuck({ img: duckArt, x, y });
   requestAnimationFrame(swimStep);
 }
 function sendDuck() {
