@@ -22,7 +22,11 @@ const Party = (() => {
       rect(c, x - 4, y - 5, 9, 6, color);
       rect(c, x - 3, y + 1, 7, 2, color);
       rect(c, x - 2, y + 3, 5, 1, color);
-      rect(c, x, y - 5, 1, 8, "#ffffff66");
+      rect(c, x + 2, y - 5, 2, 8, "#00000030"); rect(c, x + 4, y - 4, 1, 4, "#00000050"); // shaded side
+      rect(c, x - 3, y - 4, 1, 4, "#ffffff70"); rect(c, x - 2, y - 5, 2, 1, "#ffffff70"); // sheen
+      rect(c, x - 1, y - 3, 3, 5, "#fff6c438"); rect(c, x - 2, y + 2, 5, 2, "#ffd35c66"); // light from inside
+      rect(c, x, y - 5, 1, 8, "#ffffff45");
+      rect(c, x - 2, y - 6, 5, 1, "#00000040"); rect(c, x - 2, y + 4, 5, 1, "#5a3418");
       rect(c, x - 1, y + 5, 3, 2, Math.floor(time / 120 + i) % 2 ? "#ffe08a" : "#ff9f4a");
     }
 
@@ -64,6 +68,9 @@ const Party = (() => {
         const sway = moving ? Math.round(Math.sin(t / 400 + x)) : 0;
         const color = COLORS[(x >> 3) % COLORS.length];
         rect(c, x - 2, y + 1, 5, 2, color); rect(c, x - 1 + sway, y + 3, 3, 2, color); rect(c, x + sway, y + 5, 1, 1, color);
+        // each flag folds: lit on the left, shaded on the right
+        rect(c, x - 2, y + 1, 5, 1, "#00000030"); rect(c, x - 2, y + 2, 1, 1, "#ffffff66"); rect(c, x - 1 + sway, y + 3, 1, 2, "#ffffff55");
+        rect(c, x + 1, y + 2, 2, 1, "#00000045"); rect(c, x + 1 + sway, y + 3, 1, 2, "#00000045");
       }
     }
   }

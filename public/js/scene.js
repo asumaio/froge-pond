@@ -11,6 +11,7 @@ const Scene = (() => {
   const flies = Array.from({ length: 60 }, () => ({ px: 0, py: 0, x: 0, y: 0, gone: 0 }));
   let flicker = 0;
   let duck = null; // { img, x, y } while it swims by
+  let nextFish = 0; // when the fish may jump again
   let froge = null; // { img, x, y, ground }
   const obj = document.createElement("canvas"); // one floating thing at a time, to mirror it
   const oc = obj.getContext("2d");
@@ -235,6 +236,7 @@ const Scene = (() => {
     g.save();
     g.beginPath(); g.rect(west - 5, up - 6, east - west + 10, 7); g.clip();
     rect(g, metro, up - 4, 22, 4, "#f2c230"); rect(g, metro, up - 4, 22, 1, "#ffe27a"); rect(g, metro + 10, up - 4, 1, 4, "#8a6d1c");
+    rect(g, metro, up - 1, 22, 1, "#b88a1c"); rect(g, metro + 21, up - 3, 1, 3, "#b88a1c");
     for (let k = 2; k < 21; k += 4) rect(g, metro + k, up - 3, 2, 2, night ? "#fff6c4" : "#3a4a5a");
     g.restore();
     // shadow inside the tunnel: darker the deeper it goes
@@ -427,6 +429,67 @@ const Scene = (() => {
     }
   }
 
+  // jumping fish, facing right: D back, O body, L belly, T tail and fins, W/K eye
+  const FISH = [
+    "......TT.....",
+    "T...DDDDDD...",
+    "TT.DDOOODDDD.",
+    ".TTOOOOOOOWKD",
+    "TT.OOLLLOOOO.",
+    "T...LLLLLL...",
+    "......TT.....",
+  ];
+  const FISH_COLORS = { D: "#b4521c", O: "#f28c30", L: "#ffd590", T: "#d96a20", W: "#ffffff", K: "#1b1010" };
+  const SWIM = 700, AIR = 1100; // milliseconds under water and in the air
+
+  // every screen pixel looks up its colour in the turned sprite, which keeps the edges crisp
+  function fishAt(c, x, y, angle, dir, wag) {
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    for (let py = -8; py <= 8; py++)
+      for (let px = -8; px <= 8; px++) {
+        const sx = Math.round(px * cos + py * sin) + 6;
+        const bend = sx < 3 ? wag : 0; // the tail flaps
+        const sy = Math.round(-px * sin + py * cos) + 3 - bend;
+        const color = FISH_COLORS[FISH[sy]?.[sx]];
+        if (color) rect(c, x + px * dir, y + py, 1, 1, color);
+      }
+  }
+
+  function jumpingFish(t, time, moving) {
+    if (!moving) return (fish = null);
+    if (!fish) {
+      // the first jump comes soon, then only every 30 to 70 seconds
+      if (!nextFish) nextFish = t + 8000 + Math.random() * 12000;
+      if (t < nextFish) return;
+      nextFish = t + 30000 + Math.random() * 40000;
+      const dir = Math.random() < .5 ? -1 : 1;
+      fish = { x: 40 + Math.random() * (W - 80), y: hz + 16 + Math.random() * 18, dir, t, state: "swim" };
+    }
+    const age = t - fish.t;
+    if (age < SWIM) { // a shadow and a few bubbles show where it is coming from
+      const k = age / SWIM, x = fish.x - fish.dir * (1 - k) * 18;
+      oval(ctx, x, fish.y + 2, 6, 2, `rgba(3,14,26,${.55 * k})`);
+      oval(ctx, x - fish.dir * 7, fish.y + 2 + Math.round(Math.sin(t / 70)), 2, 1, `rgba(3,14,26,${.45 * k})`);
+      if (k > .5) rect(ctx, x + fish.dir * 4, fish.y - 1 - ((t / 60) % 4), 1, 1, "#cfeeffaa");
+      return;
+    }
+    if (fish.state === "swim") { fish.state = "air"; splash(fish.x, fish.y, 7); }
+    const k = (age - SWIM) / AIR, reach = 30, height = 26;
+    if (k >= 1) { splash(fish.x + fish.dir * reach, fish.y, 16); return (fish = null); }
+
+    const x = fish.x + fish.dir * reach * k, lift = Math.sin(Math.PI * k) * height, y = fish.y - lift;
+    const angle = Math.atan2(-Math.cos(Math.PI * k) * height * Math.PI, reach); // nose follows the arc
+    const wag = Math.sin(t / 55) > 0 ? 1 : -1;
+    const paint = (c) => fishAt(c, Math.round(x), Math.round(y), angle, fish.dir, wag);
+    oval(ctx, x, fish.y + 4, Math.round(8 - lift / 6), 1, `rgba(0,8,16,${.6 - lift / height * .35})`); // shadow
+    mirror(time, fish.y + 4, Math.round(lift) + 10, paint, 1, height * 2.2);
+    paint(ctx);
+    for (let n = 1; n <= 4; n++) { // drops falling off the tail
+      const b = k - n * .06;
+      if (b > 0) rect(ctx, fish.x + fish.dir * (reach * b - 4), fish.y - Math.sin(Math.PI * b) * height + n * n * .7, 1, 2, "#cfeeffcc");
+    }
+  }
+
   function draw(t, state, hour, moving, pointer, hover) {
     const time = moving ? t : 0;
     const p = drawLand(time, state, hour);
@@ -494,16 +557,7 @@ const Scene = (() => {
       pad(Math.round(fx * W), Math.round(fy * H) + bob(name, time), 17, name !== "hello", hover === name, time);
     }
 
-    // jumping fish
-    if (moving && !fish && Math.random() < .002) fish = { x: 20 + Math.random() * (W - 40), y: hz + 14 + Math.random() * 20, t };
-    if (fish) {
-      const k = (t - fish.t) / 800;
-      if (k >= 1) { splash(fish.x + 18, fish.y, 8); fish = null; }
-      else {
-        const x = fish.x + k * 18, y = fish.y - Math.sin(Math.PI * k) * 16;
-        rect(ctx, x - 3, y, 6, 3, "#f0a050"); rect(ctx, x - 5, y - 1, 2, 5, "#f0a050"); rect(ctx, x + 1, y, 1, 1, "#2a1c10");
-      }
-    }
+    jumpingFish(t, time, moving);
 
     // drawn before the lantern, radio and reeds, so the duck swims behind them
     if (duck) paintDuck(ctx);
@@ -516,7 +570,8 @@ const Scene = (() => {
     for (const n of notes) {
       const k = (t - n.t) / 1800;
       const nx = rx + n.dx * k * 30 + Math.sin(k * 7) * 3, ny = ry - 20 - k * 30;
-      rect(ctx, nx, ny, 2, 2, n.c); rect(ctx, nx + 1, ny - 4, 1, 4, n.c); rect(ctx, nx + 2, ny - 4, 1, 1, n.c);
+      const shape = (x, y, c) => { rect(ctx, x, y, 2, 2, c); rect(ctx, x + 1, y - 4, 1, 4, c); rect(ctx, x + 2, y - 4, 1, 1, c); };
+      shape(nx + 1, ny + 1, "#00000070"); shape(nx, ny, n.c); rect(ctx, nx, ny, 1, 1, "#ffffff");
     }
 
     if (state.party) Party.bunting(ctx, W, H, time, moving);
@@ -568,8 +623,11 @@ const Scene = (() => {
       const k = (t - h.t) / 1200;
       const x = Math.round(h.x + Math.sin(k * 6 + h.dx) * 3 + h.dx * k), y = Math.round(h.y - k * 26);
       o.globalAlpha = 1 - k;
-      rect(o, x - 2, y, 2, 2, "#ff6fa0"); rect(o, x + 1, y, 2, 2, "#ff6fa0");
-      rect(o, x - 2, y + 2, 5, 1, "#ff6fa0"); rect(o, x - 1, y + 3, 3, 1, "#ff6fa0"); rect(o, x, y + 4, 1, 1, "#ff6fa0");
+      const shape = (x, y, c) => {
+        rect(o, x - 2, y, 2, 2, c); rect(o, x + 1, y, 2, 2, c);
+        rect(o, x - 2, y + 2, 5, 1, c); rect(o, x - 1, y + 3, 3, 1, c); rect(o, x, y + 4, 1, 1, c);
+      };
+      shape(x + 1, y + 1, "#7a1f48"); shape(x, y, "#ff6fa0"); rect(o, x - 2, y, 1, 1, "#ffd1e6");
       o.globalAlpha = 1;
     }
   }

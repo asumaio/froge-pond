@@ -52,36 +52,117 @@ function drawFroge(canvas, s) {
   rect(10, 23, 3, 2, "#ff9ecb"); rect(27, 23, 3, 2, "#ff9ecb");
   rect(10, 24, 3, 1, "#f07fb4"); rect(27, 24, 3, 1, "#f07fb4");
 
-  if (s.scarf) { rect(10, 26, 20, 3, "#e5484d"); rect(25, 29, 4, 6, "#e5484d"); rect(25, 33, 4, 1, "#fff"); }
+  // a soft shadow cast on Froge's body
+  const cast = (x, y, w) => {
+    for (let i = x; i < x + w; i++) if (inside(i, y)) rect(i, y, 1, 1, "#05210f66");
+  };
+
+  if (s.scarf) {
+    cast(11, 31, 13);
+    // wrapped right around the body: each row is as wide as Froge is there
+    for (let y = 27; y <= 30; y++) {
+      const xs = [...Array(N).keys()].filter((x) => inside(x, y));
+      const left = xs[0], width = xs[xs.length - 1] - left + 1;
+      rect(left - 1, y, width + 2, 1, OUT);
+      if (y === 30) continue;
+      rect(left, y, width, 1, ["#e5484d", "#e5484d", "#b02f3a"][y - 27]);
+      if (y === 27) rect(left + 1, y, Math.round(width * .55), 1, "#ff7d81");
+      rect(left + width - 4, y, 4, 1, y === 29 ? "#8f222c" : "#b02f3a"); // turns away from the light
+    }
+    for (const x of [12, 17]) { rect(x, 28, 1, 2, "#c23a44"); rect(x + 1, 27, 1, 1, "#ff7d81"); } // folds
+    rect(24, 30, 6, 7, OUT); // the loose end
+    rect(25, 30, 4, 6, "#e5484d"); rect(25, 30, 1, 4, "#ff7d81"); rect(28, 30, 1, 6, "#b02f3a");
+    rect(25, 30, 4, 1, "#8f222c"); // under the knot
+    rect(25, 33, 4, 1, "#ffffff"); rect(28, 33, 1, 1, "#c9c9d6");
+    for (const x of [25, 27]) rect(x, 36, 1, 1, "#e5484d"); // fringe
+  }
 
   if (s.music) {
-    rect(12, 8 + b, 16, 2, "#c9c9d6"); rect(9, 10 + b, 3, 3, "#c9c9d6"); rect(28, 10 + b, 3, 3, "#c9c9d6");
-    rect(5, 13 + b, 4, 8, "#ff5fa2"); rect(31, 13 + b, 4, 8, "#ff5fa2");
+    const y = b;
+    rect(11, 7 + y, 18, 4, OUT); rect(8, 9 + y, 5, 5, OUT); rect(27, 9 + y, 5, 5, OUT);
+    rect(12, 8 + y, 16, 2, "#c9c9d6"); rect(12, 8 + y, 10, 1, "#ffffff"); rect(12, 9 + y, 16, 1, "#8f8fa3");
+    for (const x of [9, 28]) { rect(x, 10 + y, 3, 3, "#c9c9d6"); rect(x + 2, 10 + y, 1, 3, "#8f8fa3"); }
+    for (const x of [5, 31]) { // padded cups
+      rect(x, 12 + y, 4, 10, OUT); rect(x - 1, 13 + y, 6, 8, OUT);
+      rect(x, 13 + y, 4, 8, "#ff5fa2"); rect(x, 13 + y, 1, 7, "#ff9ecb"); rect(x + 1, 13 + y, 2, 1, "#ff9ecb");
+      rect(x + 3, 14 + y, 1, 7, "#c2307a"); rect(x + 1, 20 + y, 3, 1, "#c2307a");
+      rect(x + 1, 15 + y, 2, 4, "#d94088");
+      cast(x, 22 + y, 4);
+    }
   }
 
   if (s.umbrella && !s.hat) {
-    rect(36, 9, 1, 20, "#c9c9d6");
-    for (let i = 0; i < 6; i++) rect(20 - (7 + i * 2), 2 + i, (7 + i * 2) * 2, 1, i === 5 ? "#8b5cf6" : "#a78bfa");
-    rect(20, 1, 1, 1, "#c9c9d6"); rect(33, 8, 4, 1, "#c9c9d6");
+    rect(36, 9, 1, 20, "#c9c9d6"); rect(37, 9, 1, 20, "#77778c"); // pole
+    rect(34, 29, 3, 1, "#77778c"); rect(34, 27, 1, 2, "#77778c"); // handle
+    for (let i = 0; i < 6; i++) { // canopy: lit on the left, darker towards the right
+      const half = 7 + i * 2, x = 20 - half, side = Math.round(half * .55);
+      rect(x - 1, 2 + i, half * 2 + 2, 1, "#2e1a63");
+      rect(x, 2 + i, half * 2, 1, "#a78bfa");
+      rect(x, 2 + i, side, 1, "#c4b5fd");
+      rect(x + half * 2 - side, 2 + i, side, 1, "#8055e0");
+      rect(x, 2 + i, 2, 1, "#e4dcff");
+      for (const rib of [-.5, 0, .5]) rect(20 + Math.round(half * rib), 2 + i, 1, 1, "#6d43c9");
+    }
+    rect(13, 1, 14, 1, "#2e1a63"); rect(20, 0, 1, 2, "#c9c9d6");
+    for (let x = 3; x < 37; x += 6) { rect(x, 8, 5, 1, "#6d43c9"); rect(x + 1, 9, 3, 1, "#2e1a63"); } // scalloped edge
+    rect(33, 8, 4, 1, "#c9c9d6");
   }
 
   if (s.hammer) { // São João toy hammer
-    rect(3, 25, 2, 10, "#ffd35c");
-    rect(0, 20, 9, 5, "#ff5d73"); rect(0, 20, 2, 5, "#6be0ff"); rect(7, 20, 2, 5, "#6be0ff");
+    rect(2, 25, 4, 11, OUT);
+    rect(3, 25, 2, 10, "#ffd35c"); rect(3, 25, 1, 10, "#fff0a8"); rect(4, 25, 1, 10, "#c8922a");
+    rect(0, 19, 9, 7, OUT);
+    rect(0, 20, 9, 5, "#ff5d73"); rect(2, 20, 5, 1, "#ffa3b0"); rect(2, 24, 5, 1, "#c2334c");
+    for (const x of [0, 7]) { rect(x, 20, 2, 5, "#6be0ff"); rect(x, 20, 2, 1, "#d6f6ff"); rect(x, 24, 2, 1, "#2f9fc4"); }
+    for (const x of [3, 5]) rect(x, 21, 1, 3, "#d9405a"); // bellows
   }
 
+  // the hats follow the head, and cast a soft shadow on it
+
   if (s.hat === "crown") {
-    rect(15, 8, 10, 3, "#ffd35c");
-    rect(15, 5, 2, 3, "#ffd35c"); rect(19, 4, 2, 4, "#ffd35c"); rect(23, 5, 2, 3, "#ffd35c");
-    rect(19, 9, 2, 1, "#e5484d");
+    const points = [[14, 5], [19, 3], [24, 5]], y = b;
+    rect(13, 7 + y, 14, 6, OUT);
+    for (const [x, top] of points) rect(x - 1, top - 1 + y, 4, 9 - top, OUT);
+    rect(14, 8 + y, 12, 4, "#ffd35c");
+    for (const [x, top] of points) {
+      rect(x, top + y, 2, 8 - top, "#ffd35c");
+      rect(x, top + y, 1, 8 - top, "#fff0a8"); rect(x + 1, top + 1 + y, 1, 7 - top, "#e0a52e");
+    }
+    rect(14, 8 + y, 1, 4, "#fff0a8"); rect(15, 8 + y, 3, 1, "#fff0a8");
+    rect(23, 8 + y, 3, 4, "#e0a52e"); rect(25, 8 + y, 1, 4, "#a86f1c");
+    rect(14, 11 + y, 12, 1, "#a86f1c");
+    rect(19, 9 + y, 2, 2, "#e5484d"); rect(19, 9 + y, 1, 1, "#ffb3b8");
+    for (const x of [16, 23]) { rect(x, 9 + y, 1, 2, "#4cc3f0"); rect(x, 9 + y, 1, 1, "#d6f6ff"); }
+    cast(14, 13 + y, 12);
   }
+
   if (s.hat === "wizard") {
-    for (let i = 0; i < 10; i++) rect(19 - Math.floor(i / 2), 1 + i, 2 + Math.floor(i / 2) * 2, 1, "#6d4fd0");
-    rect(12, 11, 16, 2, "#4c359e"); rect(19, 5, 2, 2, "#ffe08a");
+    const y = b;
+    const row = (i) => [19 - Math.floor(i / 2), 2 + Math.floor(i / 2) * 2];
+    for (let i = 0; i < 10; i++) { const [x, w] = row(i); rect(x - 1, i + y, w + 2, 3, OUT); }
+    rect(11, 10 + y, 18, 4, OUT);
+    for (let i = 0; i < 10; i++) { // cone, lit from the left
+      const [x, w] = row(i), side = Math.ceil(w * .4);
+      rect(x, 1 + i + y, w, 1, "#6d4fd0");
+      rect(x + w - side, 1 + i + y, side, 1, "#4c359e");
+      rect(x, 1 + i + y, 1, 1, "#a58bf5");
+    }
+    rect(15, 9 + y, 10, 2, "#ffd35c"); rect(15, 9 + y, 4, 1, "#fff0a8"); rect(22, 9 + y, 3, 2, "#c8922a");
+    rect(19, 4 + y, 1, 3, "#ffe08a"); rect(18, 5 + y, 3, 1, "#ffe08a"); rect(19, 5 + y, 1, 1, "#fffbe0"); // star
+    rect(12, 11 + y, 16, 1, "#6d4fd0"); rect(12, 11 + y, 6, 1, "#a58bf5"); rect(23, 11 + y, 5, 1, "#4c359e");
+    rect(12, 12 + y, 16, 1, "#32226e"); // underside of the brim
+    cast(12, 14 + y, 16); cast(14, 15 + y, 12);
   }
+
   if (s.hat === "shades") {
-    rect(8, 14 + b, 11, 5, "#111"); rect(21, 14 + b, 11, 5, "#111"); rect(19, 15 + b, 2, 1, "#111");
-    rect(10, 15 + b, 3, 1, "#fff"); rect(23, 15 + b, 3, 1, "#fff");
+    for (const x of [8, 21]) {
+      cast(x + 1, 19 + b, 9);
+      rect(x, 14 + b, 11, 4, "#0c0c12"); rect(x + 1, 18 + b, 9, 1, "#0c0c12"); // rounded frame
+      rect(x + 1, 15 + b, 9, 2, "#1d1d33"); rect(x + 2, 17 + b, 7, 1, "#4b3a78"); // tinted lens
+      rect(x, 14 + b, 11, 1, "#45455c"); // lit top edge
+      rect(x + 4, 15 + b, 2, 1, "#ffffff"); rect(x + 3, 16 + b, 2, 1, "#ffffffaa"); rect(x + 2, 17 + b, 1, 1, "#ffffff66");
+    }
+    rect(19, 15 + b, 2, 1, "#45455c");
   }
 
   if (s.asleep) {
