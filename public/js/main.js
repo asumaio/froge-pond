@@ -18,7 +18,7 @@ addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); })
 requestAnimationFrame(function loop(t) {
   state.happy = t < happyUntil;
   const air = moveFrog(t);
-  Scene.setFroge(jump || drag ? null : { img: $("#froge canvas"), x: frog.x, y: frog.y });
+  Scene.setFroge({ img: $("#froge canvas"), x: frog.x, y: frog.y, ground });
   Scene.draw(t, state, state.hour ?? localHour, fx.checked, pointer, hover);
   Scene.drawEffects(t, catchFly(t));
   drawFrog(t, air);

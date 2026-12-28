@@ -11,7 +11,7 @@ const Scene = (() => {
   const flies = Array.from({ length: 60 }, () => ({ px: 0, py: 0, x: 0, y: 0, gone: 0 }));
   let flicker = 0;
   let duck = null; // { img, x, y } while it swims by
-  let froge = null; // { img, x, y } while he sits on a lily pad
+  let froge = null; // { img, x, y, ground }
   const obj = document.createElement("canvas"); // one floating thing at a time, to mirror it
   const oc = obj.getContext("2d");
 
@@ -300,7 +300,11 @@ const Scene = (() => {
     mirror(time, ly + 3, 40, (c) => lantern(c, lx, ly, lit, time));
     mirror(time, ry + 3, 28, (c) => radio(c, rx, ry, beat));
     if (duck) mirror(time, duck.y + 2, 11, paintDuck);
-    if (froge) mirror(time, froge.y + 2, 28, (c) => c.drawImage(froge.img, Math.round(froge.x) - 20, Math.round(froge.y) - 36));
+    if (froge) {
+      // in the air the reflection drops away from the water line (less than in real life, so it stays in view)
+      const water = Math.max(froge.ground, froge.y), lift = (water - froge.y) * .35;
+      mirror(time, water + 2, Math.round(28 + lift), (c) => c.drawImage(froge.img, Math.round(froge.x) - 20, Math.round(water - lift) - 36));
+    }
     ripples = ripples.filter((r) => t - r.t < 1100);
     for (const r of ripples) {
       const k = Math.max(0, (t - r.t) / 1100);

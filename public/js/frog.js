@@ -3,6 +3,7 @@ let layout;
 let seat = "hello"; // lily pad Froge is sitting on
 let jump = null;    // jump in progress
 let drag = null;    // where Froge is being held
+let ground = 0;     // water level under him, for the reflection
 let hat = null;
 const frog = { x: 0, y: 0 }; // in scene pixels
 const padPos = (name, t = 0) => typeof name === "object" ? name : ({
@@ -62,10 +63,13 @@ function moveFrog(t) {
       const k = e / CROUCH;
       sx = 1 + .22 * k; sy = 1 - .25 * k;
       Object.assign(frog, a);
+      ground = a.y;
     } else if (e < CROUCH + jump.air) { // in the air
       if (!jump.left) { jump.left = true; Scene.splash(a.x, a.y, 6); }
       const k = (e - CROUCH) / jump.air;
       frog.x = a.x + (b.x - a.x) * k;
+      const start = typeof jump.from === "object" ? b.y : a.y; // thrown from mid-air
+      ground = start + (b.y - start) * k;
       frog.y = a.y + (b.y - a.y) * k - Math.sin(Math.PI * k) * jump.height;
       const speed = Math.abs(Math.cos(Math.PI * k));
       sx = 1 - .16 * speed; sy = 1 + .22 * speed;
@@ -77,6 +81,7 @@ function moveFrog(t) {
       const squash = Math.sin(Math.PI * k) * (1 - k * .4);
       sx = 1 + .35 * squash; sy = 1 - .32 * squash;
       Object.assign(frog, b);
+      ground = b.y;
     } else {
       const then = jump.then;
       jump = null;
@@ -85,6 +90,8 @@ function moveFrog(t) {
   }
   if (drag) { Object.assign(frog, drag); air = true; tilt = Math.sin(t / 90) * 12; }
   else if (!jump) Object.assign(frog, padPos(seat, t));
+  if (drag) ground = padPos(seat, t).y;
+  else if (!jump) ground = frog.y;
   place($("#froge"), frog.x, frog.y);
   $("#froge canvas").style.transform = `rotate(${tilt}deg) scale(${sx}, ${sy})`;
   place($("#froge-says"), frog.x, frog.y - 34);
