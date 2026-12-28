@@ -1,0 +1,111 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #07130f; color: #f4ead2; font: 20px/1.2 "VT323", monospace; }
+#pond { position: relative; height: 100%; min-height: 560px; overflow: hidden; }
+#effects { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; z-index: 2; }
+#scene { cursor: crosshair; touch-action: manipulation; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+p { margin: 0; }
+h1, h2 { font-family: "Press Start 2P", monospace; line-height: 1.6; margin: 0; }
+h1 { font-size: 20px; color: #fff6dc; text-shadow: 3px 3px 0 #1b1230; cursor: pointer; user-select: none; margin-bottom: 12px; }
+h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
+
+.hud { position: absolute; top: 16px; }
+.hud.left { left: 16px; }
+.hud.right { right: 16px; text-align: right; }
+.wood {
+  background: #6b4429;
+  border: 4px solid #3b2415;
+  box-shadow: inset 0 0 0 2px #8d5f3a, 4px 4px 0 #0006;
+  padding: 8px 14px;
+  width: max-content;
+}
+.wood b { color: #ffe08a; font-weight: normal; }
+.clock { font: 16px "Press Start 2P", monospace; color: #ffe08a; margin: 6px 0; }
+
+.thing { position: absolute; transform: translate(-50%, -100%); text-align: center; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; z-index: 3; }
+/* a área de toque estende-se até ao objeto desenhado */
+.thing::after { content: ""; position: absolute; left: 50%; top: 100%; width: 90px; height: 110px; transform: translateX(-50%); }
+#radio::after { height: 80px; }
+.thing:hover .tag { background: #ffe08a; color: #1b1230; }
+.thing:hover #status { color: #1b1230; text-shadow: none; }
+.tag, .pad {
+  display: inline-block;
+  background: #1b1230d9;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.tag { max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+#status.on { color: #8dff8a; }
+#status.off { color: #b9b4c7; }
+
+/* o nenúfar é desenhado no canvas; o link cobre-o e a etiqueta fica por baixo */
+.pad {
+  position: absolute;
+  transform: translate(-50%, 0);
+  color: #f4ead2;
+  text-decoration: none;
+}
+.pad::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 140px; height: 44px; transform: translateX(-50%); }
+.pad:hover, .pad:focus-visible { background: #ffe08a; color: #1b1230; }
+
+#froge {
+  position: absolute;
+  transform: translate(-50%, -90%);
+  background: none; border: 0; padding: 0; cursor: pointer;
+  z-index: 1;
+}
+#froge canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; transform-origin: 50% 92%; }
+#froge-says {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: #fff6dc; color: #2a1c10;
+  padding: 2px 10px; border: 3px solid #2a1c10;
+  white-space: nowrap; pointer-events: none; z-index: 3;
+  transition: opacity .15s;
+}
+
+#note {
+  position: absolute; z-index: 5;
+  left: 50%; top: 45%; transform: translate(-50%, -50%);
+  width: min(480px, calc(100% - 32px)); max-height: 75%; overflow: auto;
+  background: #f4ead2; color: #2a1c10;
+  border: 4px solid #2a1c10; box-shadow: 8px 8px 0 #0007;
+  padding: 20px;
+  animation: pop .25s steps(5);
+}
+@keyframes pop { from { scale: .4; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #note { animation: none; } }
+#note[hidden], #note section[hidden] { display: none; }
+#note p { margin-bottom: 8px; }
+#note ul { margin: 0; padding-left: 20px; }
+#projects li { margin-bottom: 8px; }
+.close { float: right; color: #2a1c10; text-decoration: none; font-size: 26px; padding: 0 6px; }
+.dim { color: #7a6650; }
+
+.hint { position: absolute; bottom: 8px; width: 100%; text-align: center; color: #b7d4c4; font-size: 17px; pointer-events: none; }
+#demo { position: fixed; right: 8px; bottom: 32px; z-index: 6; background: #1b1230e6; border: 2px dashed #8d7bb8; padding: 4px 10px; font-size: 17px; }
+#demo[open] { display: grid; gap: 4px; }
+#demo select { font: inherit; }
+#demo[hidden] { display: none; }
+.hopper { position: fixed; top: -40px; font-size: 32px; pointer-events: none; z-index: 9; animation: fall 3s linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  h1 { font-size: 13px; }
+  .hud { top: 8px; }
+  .hud.left { left: 8px; }
+  .hud.right { right: 8px; }
+  .hud.left .wood { max-width: 45vw; width: auto; }
+  .wood { padding: 4px 8px; }
+  .clock { font-size: 11px; }
+  .tag { max-width: 42vw; }
+}
+
+/* São João: o rato é um martelinho */
+#pond.party, #pond.party #scene, #pond.party #froge, #pond.party .thing {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd35c' d='M14 12h4v18h-4z'/%3E%3Cpath fill='%23ff5d73' d='M4 2h24v12H4z'/%3E%3Cpath fill='%236be0ff' d='M4 2h5v12H4zM23 2h5v12h-5z'/%3E%3C/svg%3E") 6 8, pointer;
+}
+#party { color: #ffe08a; }
+#party[hidden] { display: none; }

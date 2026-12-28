@@ -1,0 +1,102 @@
+// ---------- rato ----------
+let pointer = null, hover = null;
+const toScene = (e) => {
+  const box = $("#pond").getBoundingClientRect();
+  return { x: (e.clientX - box.left) / layout.S, y: (e.clientY - box.top) / layout.S };
+};
+$("#pond").addEventListener("pointermove", (e) => (pointer = toScene(e)));
+$("#pond").addEventListener("pointerleave", () => (pointer = null));
+for (const a of document.querySelectorAll(".pad")) {
+  for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => (hover = a.dataset.pad));
+  for (const off of ["pointerleave", "blur"]) a.addEventListener(off, () => (hover = null));
+}
+// tocar na água ou no céu
+$("#scene").addEventListener("pointerdown", (e) => {
+  const p = toScene(e);
+  if (p.y > layout.hz) Scene.splash(p.x, p.y, 10);
+  else if (state.party) Party.launch(p.x, p.y, -500); // rebenta já onde tocaste
+  else Scene.shootingStar(p.x, p.y);
+});
+// em junho, cada toque é uma martelada
+$("#pond").addEventListener("pointerdown", (e) => {
+  if (!state.party) return;
+  const p = toScene(e);
+  Party.bonk(p.x, p.y);
+});
+$("#lantern").addEventListener("click", () => {
+  Scene.flickerLantern();
+  say(state.online ? "the light is on, I'm around!" : "lights out. come back later.");
+});
+$("#radio").addEventListener("click", () => {
+  if (state.online && state.music) { Scene.notes(); say("this one's a banger."); }
+  else say("the radio is off.");
+});
+
+// ---------- nenúfares e bilhetes ----------
+function route() {
+  const page = location.hash.slice(1);
+  $("#note").hidden = true;
+  if (!["hello", "about", "projects"].includes(page)) return;
+  const open = () => {
+    if (location.hash.slice(1) !== page) return;
+    document.querySelectorAll("#note section").forEach((s) => (s.hidden = s.dataset.page !== page));
+    $("#note").hidden = false;
+  };
+  if (jump) { jump.then = () => route(); return; }
+  hopTo(page, open);
+}
+addEventListener("hashchange", route);
+addEventListener("keydown", (e) => { if (e.key === "Escape") location.hash = ""; });
+$("#github").addEventListener("click", () => {
+  if (!$("#github").hasAttribute("href")) hopTo("github", () => say("no github yet!"));
+});
+
+// ---------- festas ----------
+let pets = 0, unsent = 0, sending = false;
+let happyUntil = 0, combo = 0, lastPet = 0;
+const showPets = () => {
+  $("#pets").textContent = (pets + unsent).toLocaleString("en-US");
+  $("#pets-label").textContent = pets + unsent === 1 ? "pet for froge" : "pets for froge";
+};
+async function sendPets() {
+  if (sending || !unsent) return;
+  sending = true;
+  const n = unsent;
+  try {
+    const c = await api("/api/pet", { n });
+    unsent -= n;
+    showCounts(c);
+  } catch { /* tenta outra vez no próximo ciclo */ }
+  sending = false;
+}
+setInterval(sendPets, 1500);
+$("#froge").addEventListener("click", () => {
+  const t = performance.now();
+  unsent++;
+  showPets();
+  happyUntil = t + 900;
+  for (let i = 0; i < 3; i++) Scene.heart(frog.x + (i - 1) * 9, frog.y - 24);
+  combo = t - lastPet < 700 ? combo + 1 : 1;
+  lastPet = t;
+  if (state.party) { say("piu piu!", 900); Party.bonk(frog.x, frog.y - 30); }
+  if (combo === 5) say("hehe, that tickles!");
+  if (combo === 10) { combo = 0; say("BEST. DAY. EVER."); frogRain(); }
+});
+
+// ---------- segredos ----------
+function frogRain() {
+  for (let i = 0; i < 25; i++) {
+    const f = Object.assign(el("span", "🐸"), { className: "hopper" });
+    f.style.left = Math.random() * 95 + "vw";
+    f.style.animationDelay = Math.random() * 1.5 + "s";
+    f.addEventListener("animationend", () => f.remove());
+    document.body.append(f);
+  }
+}
+let typed = "";
+addEventListener("keydown", (e) => {
+  typed = (typed + e.key.toLowerCase()).slice(-6);
+  if (typed === "ribbit") frogRain();
+});
+let titleClicks = 0;
+$("#title").addEventListener("click", () => { if (++titleClicks % 5 === 0) frogRain(); });

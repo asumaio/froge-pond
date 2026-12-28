@@ -1,0 +1,11 @@
+# segredos e dados: nunca publicar
+.env
+.env.*
+!.env.example
+.data/
+*.sqlite*
+agent/config.json
+
+# ferramentas locais
+.claude/
+node_modules/

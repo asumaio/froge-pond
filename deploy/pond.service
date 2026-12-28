@@ -1,0 +1,19 @@
+# /etc/systemd/system/pond.service
+[Unit]
+Description=Froge pond website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pond
+WorkingDirectory=/opt/pond
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/pond/.data
+
+[Install]
+WantedBy=multi-user.target
