@@ -1,4 +1,5 @@
 // Website server: files from public/ plus the API. No dependencies.
+import crypto from "node:crypto";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,6 +18,14 @@ const HEADERS = {
   "content-security-policy":
     "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:",
 };
+
+// CDNs and browsers may keep JS and CSS for hours, so their URLs change with every new version
+const version = ["css", "js"]
+  .flatMap((dir) => fs.readdirSync(path.join(PUBLIC, dir)).map((name) => path.join(PUBLIC, dir, name)))
+  .reduce((hash, file) => hash.update(fs.readFileSync(file)), crypto.createHash("sha256"))
+  .digest("hex")
+  .slice(0, 10);
+const addVersion = (html) => html.replace(/(?:src|href)="(?:css|js)\/[^"?]+(?=")/g, `$&?v=${version}`);
 
 // behind a proxy, the real IP is the last one the proxy appended
 const clientIp = (req) =>
@@ -40,7 +49,7 @@ function sendFile(req, res, pathname) {
     if (err) return res.writeHead(404, HEADERS).end("not found");
     const type = TYPES[path.extname(file)] || "application/octet-stream";
     res.writeHead(200, { ...HEADERS, "content-type": type + "; charset=utf-8", "cache-control": "no-cache" });
-    res.end(req.method === "HEAD" ? undefined : body);
+    res.end(req.method === "HEAD" ? undefined : type === "text/html" ? addVersion(body.toString()) : body);
   });
 }
 

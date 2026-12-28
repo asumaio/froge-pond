@@ -15,10 +15,10 @@ const Scene = (() => {
 
   // positions as fractions of the screen
   const WIDE = { lantern: [.09, .66], radio: [.83, .66], hello: [.5, .73], about: [.24, .82], projects: [.75, .80], github: [.53, .90] };
-  const TALL = { lantern: [.2, .60], radio: [.74, .60], hello: [.5, .70], about: [.24, .80], projects: [.74, .82], github: [.45, .91] };
+  const TALL = { lantern: [.2, .60], radio: [.74, .60], hello: [.5, .70], about: [.24, .79], projects: [.74, .80], github: [.45, .87] };
 
   function resize() {
-    S = innerWidth < 700 ? 3 : 4;
+    S = innerHeight < 500 ? 2 : innerWidth < 700 ? 3 : 4;
     const box = canvas.getBoundingClientRect();
     W = Math.ceil(box.width / S);
     H = Math.ceil(box.height / S);

@@ -8,6 +8,7 @@ git fetch --quiet origin main
 new=$(git rev-parse origin/main)
 [ "$(git rev-parse HEAD)" = "$new" ] && exit 0
 
-git merge --quiet --ff-only origin/main
+# reset, not merge: this also follows a rewritten history. Ignored files (.env, .data) stay.
+git reset --quiet --hard origin/main
 systemctl restart pond
 echo "updated to $new"
