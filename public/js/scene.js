@@ -71,13 +71,17 @@ const Scene = (() => {
     const k = isSun ? (hour - rise) / (set - rise) : ((hour - set + 24) % 24) / (24 - set + rise);
     const bx = W * (.1 + .8 * k), by = hz * (.75 - .5 * Math.sin(Math.PI * k));
     oval(g, bx, by, 9, 9, isSun ? "#ffe27a" : "#f1efd8");
-    if (!isSun) oval(g, bx + 4, by - 3, 7, 7, SKIES.night[1]);
+    if (!isSun) {
+      oval(g, bx + 4, by - 3, 7, 7, SKIES.night[1]);
+      for (const [dx, dy] of [[-6, -1], [-3, 5], [-5, 3]]) rect(g, bx + dx, by + dy, 2, 2, "#cfcbb4");
+    } else oval(g, bx - 2, by - 2, 5, 5, "#fff3b0");
 
     if (grey || p !== "night") for (let i = 0; i < (grey ? 9 : 3); i++) {
       const x = ((rand(i + 5) * W + t / (260 - i * 12)) % (W + 80)) - 40;
       const y = 8 + rand(i + 11) * hz * .4;
       const c = grey ? (night ? "#3b3f5c" : "#aab3c2") : "#ffffffcc";
       oval(g, x, y, 16, 4, c); oval(g, x - 6, y - 3, 7, 4, c); oval(g, x + 7, y - 2, 6, 3, c);
+      rect(g, x - 13, y + 3, 27, 1, night ? "#00000030" : "#5a6c9030");
     }
 
     if (!night && !grey) for (let i = 0; i < 3; i++) { // seagulls
@@ -102,6 +106,9 @@ const Scene = (() => {
     rect(g, tx - 3, base - th - 6, 7, 6, far);
     rect(g, tx - 1, base - th - 10, 3, 4, far);
     rect(g, tx, base - th - 13, 1, 3, far);
+    rect(g, tx + 2, base - th, 3, th + 4, "#00000038"); rect(g, tx - 4, base - th, 1, th + 4, "#ffffff22");
+    rect(g, tx + 1, base - th - 6, 3, 6, "#00000038"); rect(g, tx - 3, base - th - 6, 1, 6, "#ffffff22");
+    for (const d of [0, 13, 24]) { rect(g, tx - 5, base - th + d, 11, 1, "#ffffff26"); rect(g, tx - 4, base - th + d + 1, 9, 1, "#00000040"); }
     rect(g, tx - 1, base - th + 6, 3, 4, night ? "#ffd36b" : "#00000040");
 
     // Dom Luís I Bridge: iron arch and two decks
@@ -111,10 +118,13 @@ const Scene = (() => {
     // Serra do Pilar
     oval(g, W * 1.02, hz + 4, W * .11, hz - up + 2, far);
     rect(g, W * .94, up - 8, 12, 8, far); oval(g, W * .94 + 6, up - 9, 5, 4, far);
+    rect(g, W * .94 + 8, up - 8, 4, 8, "#00000038"); rect(g, W * .94, up - 8, 1, 8, "#ffffff22");
+    oval(g, W * .94 + 4, up - 10, 2, 2, "#ffffff18");
     for (let x = x0; x <= x1; x++) {
       const k2 = 1 - ((x - mid) / half) ** 2;
       const y = hz - (hz - up - 3) * k2;
       rect(g, x, y, 1, 2, iron);
+      rect(g, x, y, 1, 1, "#ffffff30"); rect(g, x, y + 2, 1, 1, "#00000050");
       rect(g, x, y - 3 * k2, 1, 1, iron);
       if (Math.round(x) % 6 === 0) {
         rect(g, x, up, 1, Math.max(0, y - up), iron + "bb");
@@ -123,7 +133,11 @@ const Scene = (() => {
     }
     rect(g, W * .46, up, W * .54, 2, iron);
     rect(g, W * .48, low, W * .5, 2, iron);
-    for (const x of [x0, x1]) rect(g, x - 2, up, 4, hz - up, iron);
+    for (const y of [up, low]) { rect(g, W * .48, y, W * .5, 1, "#ffffff35"); rect(g, W * .48, y + 2, W * .5, 1, "#00000055"); }
+    for (const x of [x0, x1]) { // stone pillars
+      rect(g, x - 2, up, 4, hz - up, iron); rect(g, x - 2, up, 1, hz - up, "#ffffff35"); rect(g, x + 1, up, 1, hz - up, "#00000055");
+      rect(g, x - 3, hz - 3, 6, 3, iron); rect(g, x - 3, hz - 3, 6, 1, "#ffffff30");
+    }
     if (night) for (let x = W * .48; x < W; x += 9) rect(g, x, up - 1, 1, 1, "#ffd36b");
     // yellow metro crossing the upper deck
     const metro = (t / 45) % (W * 1.6);
@@ -138,10 +152,18 @@ const Scene = (() => {
       const w = 6 + Math.floor(rand(i) * 6), h = 9 + Math.floor(rand(i + 40) * 16);
       rect(g, x, hz - h, w, h, walls[i % walls.length]);
       rect(g, x, hz - h, w, h, night ? "#0b0c22c8" : p === "day" ? "#00000010" : "#3a1a4a66");
-      rect(g, x - 1, hz - h - 2, w + 2, 2, roof);
+      rect(g, x, hz - h, 1, h, "#ffffff1c"); rect(g, x + w - 2, hz - h, 2, h, "#00000045");
+      rect(g, x - 1, hz - h - 2, w + 2, 2, roof); rect(g, x - 1, hz - h - 2, w, 1, "#ffffff2a");
+      rect(g, x, hz - h, w, 1, "#00000055");
+      if (i % 2) { rect(g, x + 2, hz - h - 5, 2, 3, roof); rect(g, x + 3, hz - h - 5, 1, 3, "#00000050"); }
       for (let wy = hz - h + 2; wy < hz - 3; wy += 4)
         for (let wx = x + 1; wx < x + w - 2; wx += 3)
-          rect(g, wx, wy, 2, 2, night && rand(wx * 31 + wy) > .55 ? "#ffd36b" : "#00000055");
+        {
+          const on = night && rand(wx * 31 + wy) > .55;
+          rect(g, wx, wy, 2, 2, on ? "#ffd36b" : "#00000055");
+          rect(g, wx, wy, 2, 1, on ? "#fff3b0" : "#00000030"); rect(g, wx, wy + 2, 2, 1, "#ffffff20");
+        }
+      rect(g, x + (w >> 1) - 1, hz - 3, 2, 3, "#2a1c10aa");
       x += w;
     }
     rect(g, 0, hz - 1, W, 1, near);
@@ -151,28 +173,67 @@ const Scene = (() => {
   // position of the rabelo boat
   const boatAt = (t) => ({ x: (t / 130 + W * .35) % (W + 60) - 30, y: hz + 9 + Math.round(Math.sin(t / 500)) });
 
+  // light comes from the upper left: highlights on top and left, shadows below and right
   function rabelo(c, { x, y }, dark) {
-    rect(c, x - 14, y, 30, 3, "#3b2415"); rect(c, x - 11, y + 3, 24, 1, "#3b2415");
-    rect(c, x - 16, y - 3, 3, 4, "#3b2415"); rect(c, x + 15, y - 5, 2, 6, "#3b2415");
-    for (const d of [-9, -3, 7]) rect(c, x + d, y - 3, 5, 3, "#8d5f3a");
-    rect(c, x + 2, y - 20, 1, 20, "#2a1c10");
+    // hull: gunwale, planks and keel
+    rect(c, x - 14, y, 30, 1, "#8d5f3a"); rect(c, x - 14, y + 1, 30, 1, "#5a3821"); rect(c, x - 14, y + 2, 30, 1, "#3b2415");
+    rect(c, x - 11, y + 3, 24, 1, "#24150b");
+    for (let i = -10; i < 14; i += 6) rect(c, x + i, y + 1, 1, 2, "#24150b");
+    rect(c, x - 16, y - 3, 3, 4, "#4a2e1a"); rect(c, x - 16, y - 3, 1, 4, "#8d5f3a");
+    rect(c, x + 15, y - 5, 2, 6, "#3b2415"); rect(c, x + 15, y - 5, 1, 6, "#7a4f2c");
+    // port wine barrels
+    for (const d of [-9, -3, 7]) {
+      rect(c, x + d, y - 3, 5, 3, "#8d5f3a"); rect(c, x + d, y - 3, 2, 3, "#b07c4e"); rect(c, x + d + 4, y - 3, 1, 3, "#5a3821");
+      rect(c, x + d + 1, y - 3, 1, 3, "#3b2415"); rect(c, x + d, y - 3, 5, 1, "#ffffff22");
+    }
+    // mast, yard and billowing sail
+    rect(c, x + 2, y - 22, 1, 22, "#2a1c10"); rect(c, x - 6, y - 20, 17, 1, "#5a3821");
     rect(c, x - 5, y - 19, 15, 11, dark ? "#b9a98c" : "#f4ead2");
-    rect(c, x - 5, y - 14, 15, 2, "#c2455a");
+    rect(c, x - 5, y - 19, 3, 11, "#ffffff30"); rect(c, x + 6, y - 19, 4, 11, "#3b241530");
+    rect(c, x + 8, y - 19, 2, 11, "#3b241530"); rect(c, x - 5, y - 9, 15, 1, "#3b241545");
+    rect(c, x - 5, y - 14, 15, 2, "#c2455a"); rect(c, x + 6, y - 14, 4, 2, "#8f2f42");
+    rect(c, x + 3, y - 23, 4, 2, "#c2455a");
   }
 
   // lantern: lit when I'm online
   function lantern(c, lx, ly, lit, time) {
-    rect(c, lx - 1, ly - 26, 2, 28, "#2a1c10");
+    rect(c, lx - 1, ly - 26, 2, 28, "#2a1c10"); rect(c, lx - 1, ly - 26, 1, 28, "#6b4a2e");
+    rect(c, lx - 3, ly, 6, 2, "#2a1c10"); rect(c, lx - 3, ly, 4, 1, "#6b4a2e");
     if (lit) { const r = Math.round(Math.sin(time / 300)); oval(c, lx, ly - 30, 14 + r, 12 + r, "#ffd36b22"); oval(c, lx, ly - 30, 8, 7, "#ffd36b44"); }
     rect(c, lx - 4, ly - 35, 9, 10, "#2a1c10");
     rect(c, lx - 3, ly - 33, 7, 7, lit ? "#ffe08a" : "#3d4250");
+    rect(c, lx - 3, ly - 33, 3, 3, lit ? "#fff6c4" : "#5a6072");
+    rect(c, lx + 2, ly - 33, 2, 7, lit ? "#f2b84b" : "#2b2f3b");
+    rect(c, lx, ly - 33, 1, 7, "#2a1c1088");
+    // little roof and frame highlight
+    rect(c, lx - 5, ly - 36, 11, 2, "#3b2415"); rect(c, lx - 5, ly - 36, 7, 1, "#8d5f3a");
+    rect(c, lx - 3, ly - 38, 7, 2, "#3b2415"); rect(c, lx - 3, ly - 38, 4, 1, "#8d5f3a");
+    rect(c, lx, ly - 40, 1, 2, "#3b2415");
+    rect(c, lx - 4, ly - 34, 1, 9, "#6b4a2e");
   }
 
   // radio on a log
   function radio(c, rx, ry, beat) {
-    rect(c, rx - 18, ry - 4, 36, 7, "#5a3821"); oval(c, rx + 18, ry - 1, 3, 3, "#c99a66");
-    rect(c, rx - 9, ry - 16 - beat, 19, 12, "#c2455a"); rect(c, rx + 6, ry - 24 - beat, 1, 8, "#ddd");
-    oval(c, rx - 4, ry - 10 - beat, 3 + beat, 3, "#2a1c10"); rect(c, rx + 2, ry - 13 - beat, 6, 2, "#ffe08a");
+    // log: lit on top, dark underneath, bark and growth rings
+    rect(c, rx - 18, ry - 4, 36, 7, "#5a3821"); rect(c, rx - 18, ry - 4, 36, 2, "#7d5232");
+    rect(c, rx - 18, ry + 1, 36, 2, "#3a2414");
+    for (let i = 0; i < 7; i++) rect(c, rx - 15 + i * 5 + (i % 2), ry - 2 + (i % 3), 3, 1, "#3a2414");
+    rect(c, rx - 19, ry - 3, 1, 5, "#3a2414");
+    oval(c, rx + 18, ry - 1, 3, 3, "#c99a66"); oval(c, rx + 18, ry - 1, 2, 2, "#9a6d42"); rect(c, rx + 18, ry - 1, 1, 1, "#c99a66");
+
+    const top = ry - 16 - beat;
+    rect(c, rx - 5, top - 2, 11, 1, "#c9c9d6"); rect(c, rx - 5, top - 2, 1, 2, "#c9c9d6"); rect(c, rx + 5, top - 2, 1, 2, "#8f8fa3");
+    rect(c, rx - 9, top, 19, 12, "#c2455a");
+    rect(c, rx - 9, top, 19, 1, "#f07a8c"); rect(c, rx - 9, top, 1, 12, "#dc5d70");
+    rect(c, rx + 8, top + 1, 2, 11, "#8f2f42"); rect(c, rx - 9, top + 10, 19, 2, "#8f2f42");
+    // speaker
+    oval(c, rx - 4, ry - 10 - beat, 4 + beat, 4, "#8f2f42"); oval(c, rx - 4, ry - 10 - beat, 3 + beat, 3, "#2a1c10");
+    oval(c, rx - 4, ry - 10 - beat, 1, 1, "#5a4a55"); rect(c, rx - 5, ry - 12 - beat, 1, 1, "#a79aa8");
+    // dial and knobs
+    rect(c, rx + 1, top + 2, 7, 4, "#5a3821"); rect(c, rx + 2, top + 3, 5, 2, "#ffe08a"); rect(c, rx + 4, top + 3, 1, 2, "#c2455a");
+    for (const d of [2, 5]) { rect(c, rx + d, top + 7, 2, 2, "#f4ead2"); rect(c, rx + d + 1, top + 8, 1, 1, "#9a8f7a"); }
+    // antenna
+    rect(c, rx + 6, ry - 24 - beat, 1, 8, "#ddd"); rect(c, rx + 6, ry - 25 - beat, 1, 1, "#ff6fa0");
   }
 
   // upside-down, wobbling, fading copy of whatever `paint` draws, below its waterline
@@ -193,6 +254,8 @@ const Scene = (() => {
     if (hover) { ctx.strokeStyle = "#ffe08a"; ctx.beginPath(); ctx.ellipse(x, y + 1, r + 4 + Math.sin(t / 150), r * .3 + 3, 0, 0, Math.PI * 2); ctx.stroke(); }
     oval(ctx, x, y, r, r * .3, "#2e7d46");
     oval(ctx, x - 1, y - 1, r - 3, r * .3 - 2, "#43a35a");
+    for (const d of [-9, -3, 4]) rect(ctx, x + d, y + (d === -3 ? -2 : 0), 4, 1, "#37904d");
+    rect(ctx, x - 9, y - 3, 6, 1, "#6cc47c");
     ctx.fillStyle = "#1f5a38"; // the notch in the leaf
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + r, y + 1); ctx.lineTo(x + r - 3, y + r * .3); ctx.fill();
     if (flower) { oval(ctx, x - r + 4, y - 2, 3, 1, "#ff9ecb"); rect(ctx, x - r + 3, y - 4, 3, 2, "#ffd1e6"); rect(ctx, x - r + 4, y - 3, 1, 1, "#ffe08a"); }

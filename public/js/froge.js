@@ -22,20 +22,35 @@ function drawFroge(canvas, s) {
   const parts = [...legs, [20, 27 + b / 2, 13, 9 - b / 2], [13, 16 + b, 5.5, 5.5], [27, 16 + b, 5.5, 5.5]];
   parts.forEach(([x, y, rx, ry]) => oval(x, y, rx + 1, ry + 1, OUT));
   parts.forEach(([x, y, rx, ry]) => oval(x, y, rx, ry, GREEN));
-  oval(20, 30, 8, 5, BELLY);
+
+  // volume: a shadow along the lower right edge, a highlight along the upper left
+  const inside = (x, y) => parts.some(([cx, cy, rx, ry]) => ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      if (!inside(x, y)) continue;
+      if (!inside(x + 2, y + 2)) rect(x, y, 1, 1, "#3aa84b");
+      else if (!inside(x - 1, y - 2)) rect(x, y, 1, 1, "#93ec80");
+    }
+  for (const [x, y] of [[9, 28], [10, 29], [31, 27], [19, 13 + b], [21, 14 + b]]) rect(x, y, 1, 1, "#47bb50"); // spots
+
+  // belly: shaded below, lighter on top
+  oval(20, 30, 8, 5, "#b7dd7c");
+  oval(19.5, 29.4, 7.2, 4.3, BELLY);
+  oval(18, 28, 3, 1.6, "#eeffc8");
 
   // eyes
   const lx = s.lookX || 0, ly = s.lookY || 0;
   for (const x of [13, 27]) {
     if (s.asleep || s.blink) rect(x - 3, 16 + b, 6, 1, OUT);
     else if (s.happy) { rect(x - 3, 16, 2, 1, OUT); rect(x - 1, 15, 2, 1, OUT); rect(x + 1, 16, 2, 1, OUT); }
-    else { oval(x, 16 + b, 3.5, 3.5, "#fff"); rect(x - 1 + lx, 15 + b + ly, 3, 3, OUT); rect(x - 1 + lx, 15 + b + ly, 1, 1, "#fff"); }
+    else { oval(x, 16 + b, 3.5, 3.5, "#cddbe8"); oval(x - .4, 15.6 + b, 3, 3, "#fff"); rect(x - 1 + lx, 15 + b + ly, 3, 3, OUT); rect(x - 1 + lx, 15 + b + ly, 1, 1, "#fff"); }
   }
 
   // mouth and cheeks
   if (s.mouthOpen) { rect(17, 22, 6, 4, OUT); rect(18, 24, 4, 2, "#ff6fa0"); }
   else { rect(16, 24, 8, 1, OUT); rect(15, 23, 1, 1, OUT); rect(24, 23, 1, 1, OUT); }
   rect(10, 23, 3, 2, "#ff9ecb"); rect(27, 23, 3, 2, "#ff9ecb");
+  rect(10, 24, 3, 1, "#f07fb4"); rect(27, 24, 3, 1, "#f07fb4");
 
   if (s.scarf) { rect(10, 26, 20, 3, "#e5484d"); rect(25, 29, 4, 6, "#e5484d"); rect(25, 33, 4, 1, "#fff"); }
 

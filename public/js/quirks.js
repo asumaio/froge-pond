@@ -70,15 +70,15 @@ $("#froge").addEventListener("click", (e) => {
 // ---------- a duck drops by ----------
 const DUCK = [
   "........OOO.....",
-  ".......OYYYO....",
-  ".......OYKYOOO..",
+  ".......OLLYO....",
+  ".......OLKYOOO..",
   ".......OYYYRRRO.",
-  "........OYYOOO..",
-  ".OO....OYYO.....",
-  ".OYOOOOYYYYO....",
-  ".OYYYYYYYYYYO...",
-  "..OYYWWWYYYYO...",
-  "...OYYYYYYYO....",
+  "........OYyOOO..",
+  ".OO....OLYyO....",
+  ".OLOOOOLYYYyO...",
+  ".OLYYYYYYYYyO...",
+  "..OYYWWWYYYyO...",
+  "...OyyyyyyyO....",
   "....OOOOOOO.....",
 ];
 const duck = Object.assign(document.createElement("button"), { type: "button", id: "duck", title: "a duck", hidden: true });
@@ -89,7 +89,7 @@ $("#pond").append(duck);
 DUCK.forEach((row, y) => [...row].forEach((c, x) => {
   if (c === ".") return;
   const g = duckArt.getContext("2d");
-  g.fillStyle = { O: "#3b2415", Y: "#ffd84a", K: "#111111", R: "#ff8a3d", W: "#fff1b0" }[c];
+  g.fillStyle = { O: "#3b2415", Y: "#ffd84a", L: "#fff08a", y: "#e0a92e", K: "#111111", R: "#ff8a3d", W: "#fff1b0" }[c];
   g.fillRect(x, y, 1, 1);
 }));
 
