@@ -79,3 +79,7 @@ app installed from Chrome. To find another app's ID, run this in Windows PowerSh
 
 Inspired by the personal sites of the old web, especially [dimden.dev](https://dimden.dev).
 The art and code here are original.
+
+## License
+
+[MIT](LICENSE)
