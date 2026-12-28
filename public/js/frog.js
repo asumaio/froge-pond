@@ -2,8 +2,10 @@
 let layout;
 let seat = "hello"; // lily pad Froge is sitting on
 let jump = null;    // jump in progress
+let drag = null;    // where Froge is being held
+let hat = null;
 const frog = { x: 0, y: 0 }; // in scene pixels
-const padPos = (name, t = 0) => ({
+const padPos = (name, t = 0) => typeof name === "object" ? name : ({
   x: layout.spots[name][0] * layout.W,
   y: layout.spots[name][1] * layout.H + (fx.checked ? Scene.bob(name, t) : 0),
 });
@@ -69,7 +71,7 @@ function moveFrog(t) {
       tilt = Math.sign(b.x - a.x) * Math.sin(Math.PI * 2 * k) * 10;
       air = true;
     } else if (e < CROUCH + jump.air + LAND) { // land
-      if (seat !== jump.to) { seat = jump.to; Scene.splash(b.x, b.y, 16); }
+      if (!jump.landed) { jump.landed = true; seat = jump.to; Scene.splash(b.x, b.y, 16); }
       const k = (e - CROUCH - jump.air) / LAND;
       const squash = Math.sin(Math.PI * k) * (1 - k * .4);
       sx = 1 + .35 * squash; sy = 1 - .32 * squash;
@@ -80,7 +82,8 @@ function moveFrog(t) {
       then?.();
     }
   }
-  if (!jump) Object.assign(frog, padPos(seat, t));
+  if (drag) { Object.assign(frog, drag); air = true; tilt = Math.sin(t / 90) * 12; }
+  else if (!jump) Object.assign(frog, padPos(seat, t));
   place($("#froge"), frog.x, frog.y);
   $("#froge canvas").style.transform = `rotate(${tilt}deg) scale(${sx}, ${sy})`;
   place($("#froge-says"), frog.x, frog.y - 34);
@@ -92,7 +95,7 @@ function moveFrog(t) {
 let blinkAt = 2000, tongueAt = 4000, tongue = null;
 function catchFly(t) {
   if (!tongue) {
-    if (t < tongueAt || jump || !state.online || !fx.checked || t < happyUntil) return null;
+    if (t < tongueAt || jump || drag || !state.online || !fx.checked || t < happyUntil) return null;
     tongueAt = t + 3500 + Math.random() * 4000;
     const mouth = { x: frog.x, y: frog.y - 12 };
     const fly = Scene.nearestFly(mouth.x, mouth.y, 80, state.uniques, t);
@@ -117,6 +120,7 @@ function drawFrog(t, air) {
   const target = hover ? padPos(hover, t) : pointer;
   const look = (d) => (Math.abs(d) < 8 ? 0 : Math.sign(d));
   const s = {
+    hat,
     asleep: !state.online && !state.happy,
     happy: state.happy,
     blink: t > blinkAt,

@@ -55,6 +55,10 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
   background: none; border: 0; padding: 0; cursor: pointer;
   z-index: 1;
 }
+#froge { touch-action: none; user-select: none; }
+#duck { position: absolute; transform: translate(-50%, -80%); background: none; border: 0; padding: 0; cursor: pointer; z-index: 1; }
+#duck[hidden] { display: none; }
+#duck canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 #froge canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; transform-origin: 50% 92%; }
 #froge-says {
   position: absolute;

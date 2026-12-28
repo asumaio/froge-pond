@@ -44,7 +44,7 @@ function drawFroge(canvas, s) {
     rect(5, 13 + b, 4, 8, "#ff5fa2"); rect(31, 13 + b, 4, 8, "#ff5fa2");
   }
 
-  if (s.umbrella) {
+  if (s.umbrella && !s.hat) {
     rect(36, 9, 1, 20, "#c9c9d6");
     for (let i = 0; i < 6; i++) rect(20 - (7 + i * 2), 2 + i, (7 + i * 2) * 2, 1, i === 5 ? "#8b5cf6" : "#a78bfa");
     rect(20, 1, 1, 1, "#c9c9d6"); rect(33, 8, 4, 1, "#c9c9d6");
@@ -53,6 +53,20 @@ function drawFroge(canvas, s) {
   if (s.hammer) { // São João toy hammer
     rect(3, 25, 2, 10, "#ffd35c");
     rect(0, 20, 9, 5, "#ff5d73"); rect(0, 20, 2, 5, "#6be0ff"); rect(7, 20, 2, 5, "#6be0ff");
+  }
+
+  if (s.hat === "crown") {
+    rect(15, 8, 10, 3, "#ffd35c");
+    rect(15, 5, 2, 3, "#ffd35c"); rect(19, 4, 2, 4, "#ffd35c"); rect(23, 5, 2, 3, "#ffd35c");
+    rect(19, 9, 2, 1, "#e5484d");
+  }
+  if (s.hat === "wizard") {
+    for (let i = 0; i < 10; i++) rect(19 - Math.floor(i / 2), 1 + i, 2 + Math.floor(i / 2) * 2, 1, "#6d4fd0");
+    rect(12, 11, 16, 2, "#4c359e"); rect(19, 5, 2, 2, "#ffe08a");
+  }
+  if (s.hat === "shades") {
+    rect(8, 14 + b, 11, 5, "#111"); rect(21, 14 + b, 11, 5, "#111"); rect(19, 15 + b, 2, 1, "#111");
+    rect(10, 15 + b, 3, 1, "#fff"); rect(23, 15 + b, 3, 1, "#fff");
   }
 
   if (s.asleep) {
