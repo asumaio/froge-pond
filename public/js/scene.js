@@ -197,19 +197,28 @@ const Scene = (() => {
 
   // lantern: lit when I'm online
   function lantern(c, lx, ly, lit, time) {
-    rect(c, lx - 1, ly - 26, 2, 28, "#2a1c10"); rect(c, lx - 1, ly - 26, 1, 28, "#6b4a2e");
-    rect(c, lx - 3, ly, 6, 2, "#2a1c10"); rect(c, lx - 3, ly, 4, 1, "#6b4a2e");
-    if (lit) { const r = Math.round(Math.sin(time / 300)); oval(c, lx, ly - 30, 14 + r, 12 + r, "#ffd36b22"); oval(c, lx, ly - 30, 8, 7, "#ffd36b44"); }
+    if (lit) {
+      const r = Math.round(Math.sin(time / 300));
+      for (const [rx, a] of [[20, "0f"], [15, "18"], [11, "24"], [8, "38"]]) oval(c, lx, ly - 30, rx + r, rx - 2 + r, "#ffd36b" + a);
+    }
+    // post: lit edge, body and shaded edge, with rings and a stepped base
+    rect(c, lx - 1, ly - 26, 3, 28, "#3b2415"); rect(c, lx - 1, ly - 26, 1, 28, "#8d5f3a"); rect(c, lx + 1, ly - 26, 1, 28, "#1c120a");
+    for (const d of [-22, -8]) { rect(c, lx - 2, ly + d, 5, 2, "#2a1c10"); rect(c, lx - 2, ly + d, 3, 1, "#a87a4c"); }
+    rect(c, lx - 3, ly - 1, 7, 2, "#2a1c10"); rect(c, lx - 3, ly - 1, 4, 1, "#8d5f3a");
+    rect(c, lx - 4, ly + 1, 9, 2, "#1c120a"); rect(c, lx - 4, ly + 1, 5, 1, "#6b4a2e");
+    if (lit) rect(c, lx - 1, ly - 26, 1, 8, "#ffd36b");
+    // lamp
     rect(c, lx - 4, ly - 35, 9, 10, "#2a1c10");
-    rect(c, lx - 3, ly - 33, 7, 7, lit ? "#ffe08a" : "#3d4250");
-    rect(c, lx - 3, ly - 33, 3, 3, lit ? "#fff6c4" : "#5a6072");
-    rect(c, lx + 2, ly - 33, 2, 7, lit ? "#f2b84b" : "#2b2f3b");
-    rect(c, lx, ly - 33, 1, 7, "#2a1c1088");
-    // little roof and frame highlight
-    rect(c, lx - 5, ly - 36, 11, 2, "#3b2415"); rect(c, lx - 5, ly - 36, 7, 1, "#8d5f3a");
-    rect(c, lx - 3, ly - 38, 7, 2, "#3b2415"); rect(c, lx - 3, ly - 38, 4, 1, "#8d5f3a");
-    rect(c, lx, ly - 40, 1, 2, "#3b2415");
-    rect(c, lx - 4, ly - 34, 1, 9, "#6b4a2e");
+    rect(c, lx - 3, ly - 34, 7, 8, lit ? "#ffe08a" : "#3d4250");
+    rect(c, lx - 3, ly - 34, 3, 4, lit ? "#fff9da" : "#5a6072");
+    rect(c, lx + 2, ly - 34, 2, 8, lit ? "#f2a93b" : "#2b2f3b");
+    rect(c, lx - 3, ly - 27, 7, 1, lit ? "#e8962f" : "#262a35");
+    rect(c, lx, ly - 34, 1, 8, "#2a1c1099"); rect(c, lx - 4, ly - 35, 1, 10, "#8d5f3a");
+    rect(c, lx - 3, ly - 25, 7, 1, "#1c120a");
+    // roof and finial
+    rect(c, lx - 6, ly - 36, 13, 2, "#3b2415"); rect(c, lx - 6, ly - 36, 8, 1, "#a87a4c"); rect(c, lx + 3, ly - 35, 4, 1, "#1c120a");
+    rect(c, lx - 4, ly - 38, 9, 2, "#3b2415"); rect(c, lx - 4, ly - 38, 5, 1, "#8d5f3a");
+    rect(c, lx - 2, ly - 39, 5, 1, "#2a1c10"); rect(c, lx, ly - 41, 1, 2, "#a87a4c");
   }
 
   // radio on a log
@@ -250,15 +259,76 @@ const Scene = (() => {
   }
 
   function pad(x, y, r, flower, hover, t) {
-    oval(ctx, x + 1, y + 2, r, r * .3, "#0004");
+    const ry = Math.round(r * .3);
+    oval(ctx, x + 3, y + 4, r, ry, "#00000030"); oval(ctx, x + 2, y + 3, r - 1, ry, "#00000045"); // shadow on the water
     if (hover) { ctx.strokeStyle = "#ffe08a"; ctx.beginPath(); ctx.ellipse(x, y + 1, r + 4 + Math.sin(t / 150), r * .3 + 3, 0, 0, Math.PI * 2); ctx.stroke(); }
-    oval(ctx, x, y, r, r * .3, "#2e7d46");
-    oval(ctx, x - 1, y - 1, r - 3, r * .3 - 2, "#43a35a");
-    for (const d of [-9, -3, 4]) rect(ctx, x + d, y + (d === -3 ? -2 : 0), 4, 1, "#37904d");
-    rect(ctx, x - 9, y - 3, 6, 1, "#6cc47c");
-    ctx.fillStyle = "#1f5a38"; // the notch in the leaf
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + r, y + 1); ctx.lineTo(x + r - 3, y + r * .3); ctx.fill();
-    if (flower) { oval(ctx, x - r + 4, y - 2, 3, 1, "#ff9ecb"); rect(ctx, x - r + 3, y - 4, 3, 2, "#ffd1e6"); rect(ctx, x - r + 4, y - 3, 1, 1, "#ffe08a"); }
+    oval(ctx, x, y + 2, r, ry, "#14432a");     // underside
+    oval(ctx, x, y + 1, r, ry, "#1f5a38");     // thickness of the leaf
+    oval(ctx, x, y, r, ry, "#2e7d46");         // shaded edge
+    oval(ctx, x - 1, y - 1, r - 2, ry - 1, "#43a35a");
+    oval(ctx, x - 4, y - 2, r - 8, ry - 2, "#57b86a"); // where the light falls
+    oval(ctx, x - 6, y - 3, 4, 1, "#7fd68a");
+    for (const [dx, dy] of [[-13, 0], [-9, 2], [-2, 3], [-8, -3], [1, -4], [8, -3]]) // veins from the centre
+      for (let k = .2; k < 1; k += .14) rect(ctx, x + dx * k, y + dy * k, 1, 1, "#2e7d46");
+    ctx.fillStyle = "#0f3326"; // the notch in the leaf
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + r, y); ctx.lineTo(x + r - 3, y + ry + 1); ctx.fill();
+    rect(ctx, x + 3, y + 1, 5, 1, "#57b86a"); // lit lip of the notch
+    rect(ctx, x - 2, y + 2, 2, 1, "#dff6ff"); rect(ctx, x - 2, y + 3, 2, 1, "#1f5a38"); // dew drop
+    if (flower) {
+      const fx = x - r + 5, fy = y - 2;
+      oval(ctx, fx + 1, fy + 2, 4, 1, "#1f5a3899");
+      oval(ctx, fx, fy, 4, 1, "#d9629f"); oval(ctx, fx, fy - 1, 3, 1, "#ff9ecb");
+      rect(ctx, fx - 3, fy - 2, 2, 1, "#ff9ecb"); rect(ctx, fx + 2, fy - 2, 2, 1, "#d9629f");
+      rect(ctx, fx - 2, fy - 4, 2, 3, "#ffd1e6"); rect(ctx, fx + 1, fy - 3, 1, 2, "#ff9ecb");
+      rect(ctx, fx - 1, fy - 5, 1, 1, "#fff0f7"); rect(ctx, fx, fy - 2, 2, 1, "#ffe08a"); rect(ctx, fx + 1, fy - 2, 1, 1, "#e0a92e");
+    }
+  }
+
+  // the little island under the lamp post, warmed by the light
+  function island(x, y, lit) {
+    oval(ctx, x + 3, y + 3, 15, 4, "#00000045");
+    oval(ctx, x, y + 1, 15, 4, "#0f2a1c"); oval(ctx, x, y, 14, 3, "#1d3b2a"); oval(ctx, x - 2, y - 1, 10, 2, "#2c5238");
+    if (lit) { oval(ctx, x, y, 11, 2, "#ffd36b38"); oval(ctx, x, y, 6, 1, "#ffd36b55"); }
+    for (const [dx, dy, h] of [[-12, 0, 4], [-10, 1, 3], [10, 0, 5], [12, 1, 3], [7, 2, 2]]) {
+      rect(ctx, x + dx, y + dy - h, 1, h, "#2c6a40"); rect(ctx, x + dx, y + dy - h, 1, 1, "#4f9a5c");
+    }
+    rect(ctx, x - 7, y + 1, 4, 2, "#4a5260"); rect(ctx, x - 7, y + 1, 3, 1, "#77808f"); // pebbles
+    rect(ctx, x + 4, y, 3, 2, "#3d4452"); rect(ctx, x + 4, y, 2, 1, "#6a7382");
+  }
+
+  // cattails and grass in the corners: back ones darker, front ones catch the light
+  function reeds(time, pointer) {
+    for (const left of [true, false]) {
+      const edge = left ? W * .04 : W * .96;
+      oval(ctx, edge, H + 1, W * .07, 5, "#07160f");
+    }
+    for (let i = 0; i < 36; i++) {
+      const left = i % 2 === 0, front = i >= 18;
+      const x = left ? rand(i) * W * .08 : W - rand(i) * W * .08;
+      const h = 14 + rand(i + 9) * (front ? 26 : 38);
+      const near = pointer && Math.abs(pointer.x - x) < 14 && pointer.y > H - h - 10;
+      const sway = Math.sin(time / 800 + i) * 2 + (near ? (x < pointer.x ? -5 : 5) : 0);
+      const at = (s) => x + sway * (s / h) ** 2;
+      const [dark, mid, light] = front ? ["#123524", "#22573a", "#3f8655"] : ["#0a2318", "#123524", "#1f4a32"];
+      for (let s = 0; s < h; s++) {
+        rect(ctx, at(s), H - s, 1, 1, s > h * .55 ? light : mid);
+        if (s < h * .7) rect(ctx, at(s) + 1, H - s, 1, 1, dark);
+      }
+      if (i % 4 === 1) { // a long leaf that bends over
+        const dir = left ? 1 : -1, len = h * .8;
+        for (let s = 0; s < len; s++) {
+          const k = s / len;
+          rect(ctx, x + dir * k * k * 11 + sway * k * k, H - s + Math.max(0, k - .75) * 22, 2 - (k > .7 ? 1 : 0), 1, k > .45 ? light : mid);
+        }
+      }
+      if (i % 3 === 0) { // cattail head
+        const cx = Math.round(at(h)), top = H - h - 8;
+        rect(ctx, cx, top - 3, 1, 3, light);
+        rect(ctx, cx - 1, top, 3, 9, "#5a3418"); rect(ctx, cx, top - 1, 1, 11, "#5a3418");
+        rect(ctx, cx - 1, top + 1, 1, 7, "#9a6232"); rect(ctx, cx - 1, top + 2, 1, 2, "#c4874a");
+        rect(ctx, cx + 1, top + 1, 1, 7, "#35200f"); rect(ctx, cx, top + 8, 1, 1, "#35200f");
+      }
+    }
   }
 
   function draw(t, state, hour, moving, pointer, hover) {
@@ -341,7 +411,11 @@ const Scene = (() => {
     // drawn before the lantern, radio and reeds, so the duck swims behind them
     if (duck) paintDuck(ctx);
 
-    oval(ctx, lx, ly + 2, 14, 4, "#1d3b2a");
+    island(lx, ly + 2, lit);
+    if (lit) for (let k = 0; k < 14; k++) { // the light shimmering on the water
+      const w = Math.max(1, Math.round(7 - k * .4 + Math.sin(time / 260 + k * 1.9) * 2));
+      rect(ctx, lx - w / 2 + Math.sin(time / 400 + k) * 1.5, ly + 8 + k * 3, w, 1, `rgba(255,211,107,${.42 * (1 - k / 14)})`);
+    }
     lantern(ctx, lx, ly, lit, time);
     radio(ctx, rx, ry, beat); // bouncing to the music
     if (playing && moving && Math.random() < .02) note(t, false);
@@ -354,16 +428,7 @@ const Scene = (() => {
 
     if (state.party) Party.bunting(ctx, W, H, time, moving);
 
-    // reeds on the banks
-    for (let i = 0; i < 36; i++) {
-      const left = i % 2 === 0;
-      const x = left ? rand(i) * W * .08 : W - rand(i) * W * .08;
-      const h = 14 + rand(i + 9) * 34;
-      const near = pointer && Math.abs(pointer.x - x) < 14 && pointer.y > H - h - 10;
-      const sway = Math.sin(time / 800 + i) * 2 + (near ? (x < pointer.x ? -5 : 5) : 0);
-      for (let s = 0; s < h; s++) rect(ctx, x + sway * (s / h) ** 2, H - s, 1, 1, "#123524");
-      if (i % 3 === 0) rect(ctx, x + sway - 1, H - h - 6, 3, 7, "#4a2c18");
-    }
+    reeds(time, pointer);
 
     // one firefly per unique visitor (up to 60); they flee from the mouse
     for (let i = 0; i < Math.min(60, state.uniques); i++) {
