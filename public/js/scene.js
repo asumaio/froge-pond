@@ -11,6 +11,9 @@ const Scene = (() => {
   const flies = Array.from({ length: 60 }, () => ({ px: 0, py: 0, x: 0, y: 0, gone: 0 }));
   let flicker = 0;
   let duck = null; // { img, x, y } while it swims by
+  let froge = null; // { img, x, y } while he sits on a lily pad
+  const obj = document.createElement("canvas"); // one floating thing at a time, to mirror it
+  const oc = obj.getContext("2d");
 
   const rand = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -23,8 +26,8 @@ const Scene = (() => {
     const box = canvas.getBoundingClientRect();
     W = Math.ceil(box.width / S);
     H = Math.ceil(box.height / S);
-    canvas.width = land.width = overlay.width = W;
-    canvas.height = land.height = overlay.height = H;
+    canvas.width = land.width = overlay.width = obj.width = W;
+    canvas.height = land.height = overlay.height = obj.height = H;
     hz = Math.round(H * .52);
     spots = box.width < 700 ? TALL : WIDE;
     return { S, W, H, hz, spots };
@@ -145,14 +148,44 @@ const Scene = (() => {
     return p;
   }
 
-  function rabelo(t, dark) {
-    const x = (t / 130 + W * .35) % (W + 60) - 30, y = hz + 9 + Math.round(Math.sin(t / 500));
-    rect(ctx, x - 14, y, 30, 3, "#3b2415"); rect(ctx, x - 11, y + 3, 24, 1, "#3b2415");
-    rect(ctx, x - 16, y - 3, 3, 4, "#3b2415"); rect(ctx, x + 15, y - 5, 2, 6, "#3b2415");
-    for (const d of [-9, -3, 7]) rect(ctx, x + d, y - 3, 5, 3, "#8d5f3a");
-    rect(ctx, x + 2, y - 20, 1, 20, "#2a1c10");
-    rect(ctx, x - 5, y - 19, 15, 11, dark ? "#b9a98c" : "#f4ead2");
-    rect(ctx, x - 5, y - 14, 15, 2, "#c2455a");
+  // position of the rabelo boat
+  const boatAt = (t) => ({ x: (t / 130 + W * .35) % (W + 60) - 30, y: hz + 9 + Math.round(Math.sin(t / 500)) });
+
+  function rabelo(c, { x, y }, dark) {
+    rect(c, x - 14, y, 30, 3, "#3b2415"); rect(c, x - 11, y + 3, 24, 1, "#3b2415");
+    rect(c, x - 16, y - 3, 3, 4, "#3b2415"); rect(c, x + 15, y - 5, 2, 6, "#3b2415");
+    for (const d of [-9, -3, 7]) rect(c, x + d, y - 3, 5, 3, "#8d5f3a");
+    rect(c, x + 2, y - 20, 1, 20, "#2a1c10");
+    rect(c, x - 5, y - 19, 15, 11, dark ? "#b9a98c" : "#f4ead2");
+    rect(c, x - 5, y - 14, 15, 2, "#c2455a");
+  }
+
+  // lantern: lit when I'm online
+  function lantern(c, lx, ly, lit, time) {
+    rect(c, lx - 1, ly - 26, 2, 28, "#2a1c10");
+    if (lit) { const r = Math.round(Math.sin(time / 300)); oval(c, lx, ly - 30, 14 + r, 12 + r, "#ffd36b22"); oval(c, lx, ly - 30, 8, 7, "#ffd36b44"); }
+    rect(c, lx - 4, ly - 35, 9, 10, "#2a1c10");
+    rect(c, lx - 3, ly - 33, 7, 7, lit ? "#ffe08a" : "#3d4250");
+  }
+
+  // radio on a log
+  function radio(c, rx, ry, beat) {
+    rect(c, rx - 18, ry - 4, 36, 7, "#5a3821"); oval(c, rx + 18, ry - 1, 3, 3, "#c99a66");
+    rect(c, rx - 9, ry - 16 - beat, 19, 12, "#c2455a"); rect(c, rx + 6, ry - 24 - beat, 1, 8, "#ddd");
+    oval(c, rx - 4, ry - 10 - beat, 3 + beat, 3, "#2a1c10"); rect(c, rx + 2, ry - 13 - beat, 6, 2, "#ffe08a");
+  }
+
+  // upside-down, wobbling, fading copy of whatever `paint` draws, below its waterline
+  function mirror(time, base, tall, paint) {
+    const b = Math.round(base);
+    oc.clearRect(0, 0, W, H);
+    paint(oc);
+    for (let k = 1; k <= tall; k++) {
+      const off = Math.round(Math.sin(time / 500 + k / 1.7) * Math.min(2, k / 9));
+      ctx.globalAlpha = .5 * (1 - k / (tall + 6));
+      ctx.drawImage(obj, 0, b - k, W, 1, off, b + k - 1, W, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 
   function pad(x, y, r, flower, hover, t) {
@@ -190,14 +223,37 @@ const Scene = (() => {
     for (let i = 0; i < 40; i++)
       rect(ctx, (rand(i + 3) * W + time / 200) % W, hz + 3 + rand(i + 77) * (H - hz), 3 + rand(i) * 5, 1, "#ffffff18");
 
-    rabelo(time, dark);
+    // where everything floating is, this frame
+    const boat = boatAt(time);
+    const [lx, ly] = [spots.lantern[0] * W, spots.lantern[1] * H];
+    const lit = state.online && !(t < flicker && Math.floor(t / 70) % 2);
+    const [rx, ry] = [spots.radio[0] * W, spots.radio[1] * H];
+    const playing = state.online && state.music;
+    const beat = playing && moving && t % 500 < 110 ? 1 : 0;
+    const paintDuck = (c) => c.drawImage(duck.img, Math.round(duck.x) - 8, Math.round(duck.y) - 9);
 
+    // reflections and soft shadows go first: ripples and objects are drawn over them
+    mirror(time, boat.y + 4, 24, (c) => rabelo(c, boat, dark));
+    mirror(time, ly + 3, 40, (c) => lantern(c, lx, ly, lit, time));
+    mirror(time, ry + 3, 28, (c) => radio(c, rx, ry, beat));
+    if (duck) mirror(time, duck.y + 2, 11, paintDuck);
+    if (froge) mirror(time, froge.y + 2, 28, (c) => c.drawImage(froge.img, Math.round(froge.x) - 20, Math.round(froge.y) - 36));
     ripples = ripples.filter((r) => t - r.t < 1100);
     for (const r of ripples) {
       const k = Math.max(0, (t - r.t) / 1100);
       ctx.strokeStyle = `rgba(215,240,255,${.7 * (1 - k)})`;
       for (const m of [1, .55]) { ctx.beginPath(); ctx.ellipse(r.x, r.y, (2 + k * r.size) * m, (1 + k * r.size * .32) * m, 0, 0, Math.PI * 2); ctx.stroke(); }
     }
+
+    drops = drops.filter((d) => t - d.t < 600);
+    for (const d of drops) {
+      const s = (t - d.t) / 1000;
+      rect(ctx, d.x + d.vx * s, d.y + d.vy * s + 90 * s * s, 1, 2, "#cfeeff");
+    }
+    oval(ctx, boat.x + 1, boat.y + 4, 17, 2, "#0005");
+    oval(ctx, rx + 1, ry + 3, 21, 2, "#0005");
+    if (duck) oval(ctx, duck.x, duck.y + 2, 7, 1, "#0005");
+    rabelo(ctx, boat, dark);
 
     for (const name of ["hello", "about", "projects", "github"]) {
       const [fx, fy] = spots[name];
@@ -216,24 +272,11 @@ const Scene = (() => {
     }
 
     // drawn before the lantern, radio and reeds, so the duck swims behind them
-    if (duck) ctx.drawImage(duck.img, Math.round(duck.x) - 8, Math.round(duck.y) - 9);
+    if (duck) paintDuck(ctx);
 
-    // lantern: lit when I'm online
-    const [lx, ly] = [spots.lantern[0] * W, spots.lantern[1] * H];
-    const lit = state.online && !(t < flicker && Math.floor(t / 70) % 2);
     oval(ctx, lx, ly + 2, 14, 4, "#1d3b2a");
-    rect(ctx, lx - 1, ly - 26, 2, 28, "#2a1c10");
-    if (lit) { const r = Math.round(Math.sin(time / 300)); oval(ctx, lx, ly - 30, 14 + r, 12 + r, "#ffd36b22"); oval(ctx, lx, ly - 30, 8, 7, "#ffd36b44"); }
-    rect(ctx, lx - 4, ly - 35, 9, 10, "#2a1c10");
-    rect(ctx, lx - 3, ly - 33, 7, 7, lit ? "#ffe08a" : "#3d4250");
-
-    // radio on a log, bouncing to the music
-    const [rx, ry] = [spots.radio[0] * W, spots.radio[1] * H];
-    const playing = state.online && state.music;
-    const beat = playing && moving && t % 500 < 110 ? 1 : 0;
-    rect(ctx, rx - 18, ry - 4, 36, 7, "#5a3821"); oval(ctx, rx + 18, ry - 1, 3, 3, "#c99a66");
-    rect(ctx, rx - 9, ry - 16 - beat, 19, 12, "#c2455a"); rect(ctx, rx + 6, ry - 24 - beat, 1, 8, "#ddd");
-    oval(ctx, rx - 4, ry - 10 - beat, 3 + beat, 3, "#2a1c10"); rect(ctx, rx + 2, ry - 13 - beat, 6, 2, "#ffe08a");
+    lantern(ctx, lx, ly, lit, time);
+    radio(ctx, rx, ry, beat); // bouncing to the music
     if (playing && moving && Math.random() < .02) note(t, false);
     notes = notes.filter((n) => t - n.t < 1800);
     for (const n of notes) {
@@ -295,11 +338,6 @@ const Scene = (() => {
       o.beginPath(); o.moveTo(from.x, from.y); o.lineTo(x, y); o.stroke();
       rect(o, x - 1, y - 1, 3, 3, "#ff9ecb");
     }
-    drops = drops.filter((d) => t - d.t < 600);
-    for (const d of drops) {
-      const s = (t - d.t) / 1000;
-      rect(o, d.x + d.vx * s, d.y + d.vy * s + 90 * s * s, 1, 2, "#cfeeff");
-    }
     hearts = hearts.filter((h) => t - h.t < 1200);
     for (const h of hearts) {
       const k = (t - h.t) / 1200;
@@ -325,6 +363,7 @@ const Scene = (() => {
   return {
     resize, draw, drawEffects, bob, splash,
     setDuck: (d) => (duck = d),
+    setFroge: (f) => (froge = f),
     notes: () => note(now(), true),
     flickerLantern: () => (flicker = now() + 600),
     shootingStar: (x, y) => (shooting = { x, y, t: now() }),
