@@ -14,7 +14,7 @@ for (const a of document.querySelectorAll(".pad")) {
 $("#scene").addEventListener("pointerdown", (e) => {
   const p = toScene(e);
   if (p.y > layout.hz) Scene.splash(p.x, p.y, 10);
-  else if (state.party) Party.launch(p.x, p.y, -500); // bursts right where you tapped
+  else if (state.party || state.fireworks) Party.launch(p.x, p.y, -500); // bursts right where you tapped
   else Scene.shootingStar(p.x, p.y);
 });
 // in June, every tap is a hammer bonk

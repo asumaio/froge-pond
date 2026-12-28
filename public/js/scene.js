@@ -85,6 +85,7 @@ const Scene = (() => {
     }
 
     if (state.party) Party.sky(g, W, hz, performance.now(), t > 0, p !== "day");
+    else if (state.fireworks) Party.fireworks(g, W, hz, performance.now(), t > 0, .08);
 
     const far = night ? "#15163a" : p === "day" ? "#6f93a8" : "#6d4a73";
     const near = night ? "#0c0d24" : p === "day" ? "#4a6670" : "#3d2a4d";

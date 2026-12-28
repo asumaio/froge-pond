@@ -1,5 +1,6 @@
 // SQLite database (built into Node).
 import fs from "node:fs";
+import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 export function openDb(file) {
@@ -25,6 +26,14 @@ export function openDb(file) {
     setPetWindow: (hash, minute, count) => run("UPDATE visitors SET pet_minute = ?, pet_count = ? WHERE hash = ?", minute, count, hash),
     read: (key) => get("SELECT body, at FROM cache WHERE key = ?", key),
     write: (key, value, at) => run("INSERT OR REPLACE INTO cache (key, body, at) VALUES (?, ?, ?)", key, JSON.stringify(value), at),
+    // one copy per day in `dir`, keeping the newest `keep`
+    backup(dir, day = new Date().toISOString().slice(0, 10), keep = 14) {
+      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+      const file = path.join(dir, `pond-${day}.sqlite`);
+      if (!fs.existsSync(file)) sql.prepare("VACUUM INTO ?").run(file);
+      const old = fs.readdirSync(dir).filter((n) => /^pond-\d{4}-\d\d-\d\d\.sqlite$/.test(n)).sort().slice(0, -keep);
+      for (const name of old) fs.unlinkSync(path.join(dir, name));
+    },
     close: () => sql.close(),
   };
 }

@@ -4,6 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>froge's pond</title>
+  <meta name="description" content="A little pixel pond in Porto: what I'm up to, what I'm building, and a frog called Froge.">
+  <meta name="theme-color" content="#1e2456">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Asuma's pond">
+  <meta property="og:description" content="A little pixel pond in Porto, with a frog called Froge. Come say ribbit.">
+  <meta property="og:url" content="https://asuma.site/">
+  <meta property="og:image" content="https://asuma.site/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="favicon.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +33,7 @@
         <p><b id="age">-</b></p>
         <p><b id="pets">0</b> <span id="pets-label">pets for froge</span></p>
       </div>
+      <button type="button" id="play">catch fireflies</button>
     </div>
 
     <div class="hud right wood">
@@ -31,6 +42,7 @@
       <p id="tz"></p>
       <p id="weather"></p>
       <p id="party" hidden>São João is on!</p>
+      <p id="newyear" hidden></p>
     </div>
 
     <!-- objects in the scene -->
@@ -48,6 +60,17 @@
     <button type="button" id="froge" title="pet froge" aria-label="Pet Froge"><canvas class="froge" width="40" height="40"></canvas></button>
 
     <canvas id="effects" aria-hidden="true"></canvas>
+    <p id="countdown" aria-live="polite" hidden></p>
+
+    <div id="game" hidden>
+      <div id="game-field"></div>
+      <p class="game-bar wood">score <b id="game-score">0</b> · time <b id="game-time">30</b> <button type="button" id="game-quit" aria-label="Stop the game">x</button></p>
+      <div id="game-end" hidden>
+        <p id="game-result"></p>
+        <p id="game-best"></p>
+        <p><button type="button" id="game-again">play again</button> <button type="button" id="game-back">back to the pond</button></p>
+      </div>
+    </div>
 
     <article id="note" role="dialog" aria-modal="false" hidden>
       <a class="close" href="#" aria-label="Close">x</a>
@@ -81,6 +104,9 @@
       <option value="">real</option><option value="7.5">dawn</option><option value="13">day</option><option value="17.5">sunset</option><option value="23">night</option>
     </select></label>
     <label>fireflies <select id="demo-flies"><option value="">real</option><option value="60">60</option></select></label>
+    <label>new year <select id="demo-newyear">
+      <option value="">by date</option><option value="12">12 s to go</option><option value="90000">1 day to go</option><option value="-1">fireworks</option>
+    </select></label>
     <label>São João <select id="demo-party">
       <option value="">by date (June)</option><option value="1">on</option><option value="0">off</option>
     </select></label>
@@ -96,6 +122,8 @@
   <script src="js/frog.js"></script>
   <script src="js/interactions.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/newyear.js"></script>
+  <script src="js/game.js"></script>
   <script src="js/quirks.js"></script>
   <script src="js/main.js"></script>
 </body>

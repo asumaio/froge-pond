@@ -31,6 +31,7 @@ function say(text, ms = 2200) {
 }
 const speech = (t) =>
   t < lineUntil ? line : state.happy ? "♥ ribbit ♥" : !state.online ? "zzz..."
+    : state.fireworks ? "happy new year!"
     : state.party ? "happy São João!"
     : state.weather === "clear" && isDay() ? "what a nice day."
     : state.cold ? "brr. scarf time." : SAYS[state.weather];

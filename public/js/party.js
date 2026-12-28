@@ -26,7 +26,12 @@ const Party = (() => {
       rect(c, x - 1, y + 5, 3, 2, Math.floor(time / 120 + i) % 2 ? "#ffe08a" : "#ff9f4a");
     }
 
-    if (moving && auto && Math.random() < .03) launch(15 + Math.random() * (W - 30), 12 + Math.random() * hz * .45);
+    fireworks(c, W, hz, t, moving && auto, .03);
+  }
+
+  // rockets and bursts; `auto` keeps launching new ones
+  function fireworks(c, W, hz, t, auto, rate) {
+    if (auto && Math.random() < rate) launch(15 + Math.random() * (W - 30), 12 + Math.random() * hz * .45);
     bursts = bursts.filter((b) => t - b.t < 2000);
     for (const b of bursts) {
       const age = t - b.t;
@@ -75,5 +80,5 @@ const Party = (() => {
     }
   }
 
-  return { sky, bunting, effects, launch, bonk };
+  return { sky, fireworks, bunting, effects, launch, bonk };
 })();

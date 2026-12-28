@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { openDb } from "../server/db.js";
 import { createApi } from "../server/api.js";
 
@@ -49,4 +52,17 @@ test("status needs the token and expires", async () => {
   clock.t += 91 * 1000;
   [, state] = await call("GET", "/api/state");
   assert.deepEqual([state.online, state.music], [false, null]);
+});
+
+test("backs up the database once a day and keeps the newest copies", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pond-"));
+  const db = openDb(":memory:");
+  db.bump("pets", 7);
+  for (const day of ["2027-01-01", "2027-01-02", "2027-01-02", "2027-01-03"]) db.backup(dir, day, 2);
+  assert.deepEqual(fs.readdirSync(dir).sort(), ["pond-2027-01-02.sqlite", "pond-2027-01-03.sqlite"]);
+  const copy = openDb(path.join(dir, "pond-2027-01-03.sqlite"));
+  assert.equal(copy.counts().pets, 7);
+  copy.close();
+  db.close();
+  fs.rmSync(dir, { recursive: true, force: true });
 });

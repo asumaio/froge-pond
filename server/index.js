@@ -8,7 +8,15 @@ import { openDb } from "./db.js";
 import { createApi } from "./api.js";
 
 const config = loadConfig();
-const handle = createApi({ db: openDb(path.join(config.dataDir, "pond.sqlite")), config });
+const db = openDb(path.join(config.dataDir, "pond.sqlite"));
+const handle = createApi({ db, config });
+
+// checked every hour, written once a day
+function backup() {
+  try { db.backup(path.join(config.dataDir, "backups")); } catch (err) { console.error("backup failed:", err.message); }
+}
+backup();
+setInterval(backup, 60 * 60 * 1000).unref();
 const PUBLIC = path.join(ROOT, "public");
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".ico": "image/x-icon" };
 const HEADERS = {

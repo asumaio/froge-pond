@@ -64,6 +64,19 @@ cd /opt/pond && sudo git pull && sudo bash deploy/install-autoupdate.sh
 
 Check it with `systemctl list-timers pond-update.timer` and `journalctl -u pond-update`. Changes to the files in `deploy/` are not applied automatically; run the installer again. Anything pushed to `main` ends up running on the server, so protect the GitHub account with two-factor authentication.
 
+### Backups
+
+The server copies the database to `.data/backups/` once a day and keeps the last 14 copies. They live on the same disk as the site, so copy one somewhere else now and then. To restore a copy, on the server:
+
+```bash
+cd /opt/pond
+sudo systemctl stop pond
+sudo rm -f .data/pond.sqlite-wal .data/pond.sqlite-shm
+sudo cp .data/backups/pond-YYYY-MM-DD.sqlite .data/pond.sqlite
+sudo chown pond:pond .data/pond.sqlite
+sudo systemctl start pond
+```
+
 ## Status script (Windows)
 
 1. Copy `agent/config.example.json` to `agent/config.json`.
