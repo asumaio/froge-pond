@@ -1,4 +1,4 @@
-# Lê o que o Windows diz que está a tocar (precisa do Windows PowerShell 5.1: powershell.exe).
+# Reads what Windows says is playing (needs Windows PowerShell 5.1: powershell.exe).
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
 
@@ -8,7 +8,7 @@ $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
 
 function Wait-WinRt($operation, [type]$type) {
     $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
-    if (-not $task.Wait(5000)) { throw "o Windows não respondeu a tempo" }
+    if (-not $task.Wait(5000)) { throw "Windows did not answer in time" }
     $task.Result
 }
 

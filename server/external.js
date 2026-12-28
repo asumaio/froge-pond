@@ -1,4 +1,4 @@
-// Dados de fora: tempo no Porto (Open-Meteo) e repositórios públicos (GitHub).
+// Outside data: Porto weather (Open-Meteo) and public repositories (GitHub).
 const PORTO = "latitude=41.15&longitude=-8.61";
 
 async function fetchJson(url) {

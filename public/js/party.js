@@ -1,4 +1,4 @@
-// Festa de São João: balões, fogo de artifício, bandeirinhas e martelinhos.
+// São João festival: sky lanterns, fireworks, bunting and toy hammers.
 const Party = (() => {
   const COLORS = ["#ff5d73", "#ffd35c", "#6be0ff", "#8dff8a", "#d99bff", "#ff9f4a"];
   const pick = () => COLORS[Math.floor(Math.random() * COLORS.length)];
@@ -9,9 +9,9 @@ const Party = (() => {
   const launch = (x, y, delay = 0) => bursts.push({ x, y, color: pick(), t: performance.now() + delay });
   const bonk = (x, y) => bonks.push({ x, y, color: pick(), t: performance.now() });
 
-  // desenhado no céu, por isso também se reflete no rio
+  // drawn in the sky, so it also reflects on the river
   function sky(c, W, hz, t, moving, auto) {
-    // balões de papel a subir
+    // paper lanterns rising
     for (let i = 0; i < 9; i++) {
       const time = moving ? t : 0;
       const span = hz + 30;
@@ -31,7 +31,7 @@ const Party = (() => {
     for (const b of bursts) {
       const age = t - b.t;
       if (age < 0) continue;
-      if (age < 500) { // o foguete a subir
+      if (age < 500) { // the rocket going up
         const k = age / 500, y = hz - (hz - b.y) * k;
         rect(c, b.x, y, 1, 2, "#fff6c4"); rect(c, b.x, y + 3, 1, 3, "#ffd35c66");
         continue;
@@ -48,7 +48,7 @@ const Party = (() => {
     }
   }
 
-  // fio de bandeirinhas no topo
+  // string of bunting at the top
   function bunting(c, W, H, t, moving) {
     const top = Math.round(H * .24);
     for (let x = 0; x < W; x++) {
@@ -63,7 +63,7 @@ const Party = (() => {
     }
   }
 
-  // estrelas quando um martelinho acerta
+  // stars when a hammer lands
   function effects(c, t) {
     bonks = bonks.filter((b) => t - b.t < 450);
     for (const b of bonks) {

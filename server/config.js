@@ -1,4 +1,4 @@
-// Configuração vinda do ambiente (ficheiro .env). Os segredos nunca ficam no código.
+// Configuration from the environment (.env file). Secrets never live in the code.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// lê um segredo do ambiente ou, se não existir, cria um e guarda-o só nesta máquina
+// reads a secret from the environment or, if missing, creates one and keeps it on this machine only
 function secret(dataDir, envName, fileName) {
   if (process.env[envName]) return process.env[envName];
   const file = path.join(dataDir, fileName);

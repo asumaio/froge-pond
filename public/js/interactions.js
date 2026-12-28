@@ -1,4 +1,4 @@
-// ---------- rato ----------
+// ---------- mouse ----------
 let pointer = null, hover = null;
 const toScene = (e) => {
   const box = $("#pond").getBoundingClientRect();
@@ -10,14 +10,14 @@ for (const a of document.querySelectorAll(".pad")) {
   for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => (hover = a.dataset.pad));
   for (const off of ["pointerleave", "blur"]) a.addEventListener(off, () => (hover = null));
 }
-// tocar na água ou no céu
+// tapping the water or the sky
 $("#scene").addEventListener("pointerdown", (e) => {
   const p = toScene(e);
   if (p.y > layout.hz) Scene.splash(p.x, p.y, 10);
-  else if (state.party) Party.launch(p.x, p.y, -500); // rebenta já onde tocaste
+  else if (state.party) Party.launch(p.x, p.y, -500); // bursts right where you tapped
   else Scene.shootingStar(p.x, p.y);
 });
-// em junho, cada toque é uma martelada
+// in June, every tap is a hammer bonk
 $("#pond").addEventListener("pointerdown", (e) => {
   if (!state.party) return;
   const p = toScene(e);
@@ -32,7 +32,7 @@ $("#radio").addEventListener("click", () => {
   else say("the radio is off.");
 });
 
-// ---------- nenúfares e bilhetes ----------
+// ---------- lily pads and notes ----------
 function route() {
   const page = location.hash.slice(1);
   $("#note").hidden = true;
@@ -51,7 +51,7 @@ $("#github").addEventListener("click", () => {
   if (!$("#github").hasAttribute("href")) hopTo("github", () => say("no github yet!"));
 });
 
-// ---------- festas ----------
+// ---------- petting ----------
 let pets = 0, unsent = 0, sending = false;
 let happyUntil = 0, combo = 0, lastPet = 0;
 const showPets = () => {
@@ -66,7 +66,7 @@ async function sendPets() {
     const c = await api("/api/pet", { n });
     unsent -= n;
     showCounts(c);
-  } catch { /* tenta outra vez no próximo ciclo */ }
+  } catch { /* try again on the next cycle */ }
   sending = false;
 }
 setInterval(sendPets, 1500);
@@ -83,7 +83,7 @@ $("#froge").addEventListener("click", () => {
   if (combo === 10) { combo = 0; say("BEST. DAY. EVER."); frogRain(); }
 });
 
-// ---------- segredos ----------
+// ---------- secrets ----------
 function frogRain() {
   for (let i = 0; i < 25; i++) {
     const f = Object.assign(el("span", "🐸"), { className: "hopper" });

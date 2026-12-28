@@ -24,7 +24,7 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
 .clock { font: 16px "Press Start 2P", monospace; color: #ffe08a; margin: 6px 0; }
 
 .thing { position: absolute; transform: translate(-50%, -100%); text-align: center; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; z-index: 3; }
-/* a área de toque estende-se até ao objeto desenhado */
+/* the touch area extends down to the drawn object */
 .thing::after { content: ""; position: absolute; left: 50%; top: 100%; width: 90px; height: 110px; transform: translateX(-50%); }
 #radio::after { height: 80px; }
 .thing:hover .tag { background: #ffe08a; color: #1b1230; }
@@ -39,7 +39,7 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
 #status.on { color: #8dff8a; }
 #status.off { color: #b9b4c7; }
 
-/* o nenúfar é desenhado no canvas; o link cobre-o e a etiqueta fica por baixo */
+/* the lily pad is drawn on the canvas; the link covers it and the label sits below */
 .pad {
   position: absolute;
   transform: translate(-50%, 0);
@@ -103,7 +103,7 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
   .tag { max-width: 42vw; }
 }
 
-/* São João: o rato é um martelinho */
+/* São João: the cursor is a toy hammer */
 #pond.party, #pond.party #scene, #pond.party #froge, #pond.party .thing {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd35c' d='M14 12h4v18h-4z'/%3E%3Cpath fill='%23ff5d73' d='M4 2h24v12H4z'/%3E%3Cpath fill='%236be0ff' d='M4 2h5v12H4zM23 2h5v12h-5z'/%3E%3C/svg%3E") 6 8, pointer;
 }

@@ -1,8 +1,8 @@
-// Estado partilhado pelos outros scripts.
+// State shared by the other scripts.
 const $ = (s) => document.querySelector(s);
-const TZ = "Europe/Lisbon"; // o Porto usa o fuso de Lisboa
+const TZ = "Europe/Lisbon"; // Porto uses the Lisbon time zone
 
-// Os valores reais vêm da API; o painel de preview pode substituí-los.
+// Real values come from the API; the preview panel can override them.
 const state = { online: false, music: false, song: "", forceOnline: "", forceMusic: "", weather: "clear", temp: null, cold: false, sun: { rise: 7.5, set: 18 }, happy: false, hour: null,
   uniques: 0, party: false, forceParty: null, real: null, forceWeather: "", forceFlies: "" };
 const SAYS = {

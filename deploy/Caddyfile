@@ -1,4 +1,4 @@
-# Caddy trata do HTTPS sozinho. Trocar pelo teu domínio.
+# Caddy handles HTTPS on its own. Replace with your domain.
 your-domain.example {
 	reverse_proxy 127.0.0.1:4173
 }

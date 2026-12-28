@@ -1,10 +1,10 @@
-# Faz o script arrancar (escondido) quando entras no Windows. Corre-o tu, depois de publicar o site.
-# Para desfazer:  powershell -ExecutionPolicy Bypass -File agent\install.ps1 -Remove
+# Starts the script (hidden) when you log in to Windows. Run it yourself, after publishing the site.
+# To undo:  powershell -ExecutionPolicy Bypass -File agent\install.ps1 -Remove
 param([switch]$Remove)
 $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'froge-pond-agent.lnk'
 if ($Remove) {
     if (Test-Path $link) { Remove-Item $link }
-    "Arranque automatico removido."
+    "Autostart removed."
     return
 }
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
@@ -13,4 +13,4 @@ $shortcut.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -F
 $shortcut.WorkingDirectory = $PSScriptRoot
 $shortcut.WindowStyle = 7
 $shortcut.Save()
-"O script passa a arrancar com o Windows."
+"The script will now start with Windows."

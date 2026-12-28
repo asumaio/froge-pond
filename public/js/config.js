@@ -1,7 +1,7 @@
-// Textos do site. Não pôr aqui nada privado: este ficheiro é público.
+// Site texts. Put nothing private here: this file is public.
 const CONFIG = {
   name: "Asuma",
-  born: "2026-12-28", // data de criação do site
+  born: "2026-12-28", // date the site was created
   facts: [
     "I work as a software engineer.",
     "I love pixel games and management style games.",

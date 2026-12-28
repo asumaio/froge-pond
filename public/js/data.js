@@ -1,5 +1,5 @@
-// ---------- hora do Porto ----------
-// diferença em minutos entre um fuso e UTC
+// ---------- time in Porto ----------
+// difference in minutes between a time zone and UTC
 function offset(date, timeZone) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
     timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric",
@@ -24,7 +24,7 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-// ---------- dados reais ----------
+// ---------- live data ----------
 async function api(url, body) {
   const res = await fetch(url, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!res.ok) throw new Error(url + " " + res.status);
@@ -40,7 +40,7 @@ function showCounts(c) {
   if (state.real) Object.assign(state.real, c);
   state.uniques = Number(state.forceFlies) || c.uniques;
 }
-// junta os dados reais com o que foi escolhido no painel de preview
+// merge the real data with whatever was picked in the preview panel
 function applyReal() {
   const w = state.real?.weather;
   const m = state.real?.music;

@@ -1,8 +1,8 @@
-// ---------- posições ----------
+// ---------- positions ----------
 let layout;
-let seat = "hello"; // nenúfar onde o Froge está
-let jump = null;    // salto em curso
-const frog = { x: 0, y: 0 }; // em píxeis da cena
+let seat = "hello"; // lily pad Froge is sitting on
+let jump = null;    // jump in progress
+const frog = { x: 0, y: 0 }; // in scene pixels
 const padPos = (name, t = 0) => ({
   x: layout.spots[name][0] * layout.W,
   y: layout.spots[name][1] * layout.H + (fx.checked ? Scene.bob(name, t) : 0),
@@ -21,7 +21,7 @@ function arrange() {
 }
 addEventListener("resize", arrange);
 
-// ---------- o que o Froge diz ----------
+// ---------- what Froge says ----------
 let line = null, lineUntil = 0;
 function say(text, ms = 2200) {
   line = text;
@@ -40,7 +40,7 @@ function render() {
   $("#song").textContent = state.online && state.music ? "♪ " + state.song : "radio off";
 }
 
-// ---------- salto ----------
+// ---------- jump ----------
 function hopTo(name, then) {
   const t = performance.now();
   if (jump) return;
@@ -55,11 +55,11 @@ function moveFrog(t) {
   if (jump) {
     const e = t - jump.start;
     const a = padPos(jump.from, t), b = padPos(jump.to, t);
-    if (e < CROUCH) { // agacha-se
+    if (e < CROUCH) { // crouch
       const k = e / CROUCH;
       sx = 1 + .22 * k; sy = 1 - .25 * k;
       Object.assign(frog, a);
-    } else if (e < CROUCH + jump.air) { // no ar
+    } else if (e < CROUCH + jump.air) { // in the air
       if (!jump.left) { jump.left = true; Scene.splash(a.x, a.y, 6); }
       const k = (e - CROUCH) / jump.air;
       frog.x = a.x + (b.x - a.x) * k;
@@ -68,7 +68,7 @@ function moveFrog(t) {
       sx = 1 - .16 * speed; sy = 1 + .22 * speed;
       tilt = Math.sign(b.x - a.x) * Math.sin(Math.PI * 2 * k) * 10;
       air = true;
-    } else if (e < CROUCH + jump.air + LAND) { // aterra
+    } else if (e < CROUCH + jump.air + LAND) { // land
       if (seat !== jump.to) { seat = jump.to; Scene.splash(b.x, b.y, 16); }
       const k = (e - CROUCH - jump.air) / LAND;
       const squash = Math.sin(Math.PI * k) * (1 - k * .4);
@@ -88,7 +88,7 @@ function moveFrog(t) {
   return air;
 }
 
-// ---------- vida própria: piscar, língua ----------
+// ---------- a life of its own: blinking, tongue ----------
 let blinkAt = 2000, tongueAt = 4000, tongue = null;
 function catchFly(t) {
   if (!tongue) {
@@ -113,7 +113,7 @@ function catchFly(t) {
 let lastLook = "";
 function drawFrog(t, air) {
   if (t > blinkAt + 140) blinkAt = t + 1800 + Math.random() * 3500;
-  // olha para o rato, ou para o nenúfar por cima do qual ele está
+  // looks at the mouse, or at the lily pad it is hovering
   const target = hover ? padPos(hover, t) : pointer;
   const look = (d) => (Math.abs(d) < 8 ? 0 : Math.sign(d));
   const s = {

@@ -1,4 +1,4 @@
-// ---------- arranque ----------
+// ---------- startup ----------
 if (["localhost", "127.0.0.1"].includes(location.hostname)) {
   $("#demo").hidden = false;
   $("#demo-online").onchange = (e) => { state.forceOnline = e.target.value; applyReal(); };

@@ -1,10 +1,10 @@
-// A cena do lago: céu, Porto ao fundo, água, nenúfares e efeitos.
+// The pond scene: sky, Porto in the background, water, lily pads and effects.
 const Scene = (() => {
   const canvas = document.querySelector("#scene");
   const ctx = canvas.getContext("2d");
-  const overlay = document.querySelector("#effects"); // por cima do Froge: língua, corações, salpicos
+  const overlay = document.querySelector("#effects"); // above Froge: tongue, hearts, splashes
   const o = overlay.getContext("2d");
-  const land = document.createElement("canvas"); // céu e cidade, depois refletidos na água
+  const land = document.createElement("canvas"); // sky and city, later mirrored on the water
   const g = land.getContext("2d");
   let W, H, S, hz, spots;
   let ripples = [], drops = [], hearts = [], notes = [], shooting = null, fish = null;
@@ -13,7 +13,7 @@ const Scene = (() => {
 
   const rand = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 
-  // posições em fração do ecrã
+  // positions as fractions of the screen
   const WIDE = { lantern: [.09, .66], radio: [.83, .66], hello: [.5, .73], about: [.24, .82], projects: [.75, .80], github: [.53, .90] };
   const TALL = { lantern: [.2, .60], radio: [.74, .60], hello: [.5, .70], about: [.24, .80], projects: [.74, .82], github: [.45, .91] };
 
@@ -29,7 +29,7 @@ const Scene = (() => {
     return { S, W, H, hz, spots };
   }
 
-  // o balanço de cada nenúfar (o Froge e a etiqueta acompanham)
+  // how each lily pad bobs (Froge and the label follow)
   const bob = (name, t) => Math.round(Math.sin(t / 700 + name.length * 2) * 1.2);
 
   const SKIES = {
@@ -54,14 +54,14 @@ const Scene = (() => {
     const grey = state.weather !== "clear";
 
     SKIES[p].forEach((c, i) => rect(g, 0, (hz / 3) * i, W, hz / 3 + 1, c));
-    for (let i = 1; i < 3; i++) // transições em xadrez entre as faixas
+    for (let i = 1; i < 3; i++) // checkerboard transitions between the bands
       for (let x = 0; x < W; x += 2) rect(g, x + (i % 2), (hz / 3) * i - 1, 1, 1, SKIES[p][i]);
     if (grey) rect(g, 0, 0, W, hz, night ? "#14162a80" : "#7d869899");
 
     if (night && !grey) for (let i = 0; i < 90; i++)
       if (Math.sin(t / 900 + i * 7) > -.8) rect(g, rand(i) * W, rand(i + 99) * hz * .8, 1, 1, "#e8ecff");
 
-    // sol de dia, lua de noite, num arco conforme a hora
+    // sun by day, moon by night, on an arc that follows the time
     const { rise, set } = state.sun;
     const isSun = hour >= rise && hour < set;
     const k = isSun ? (hour - rise) / (set - rise) : ((hour - set + 24) % 24) / (24 - set + rise);
@@ -76,7 +76,7 @@ const Scene = (() => {
       oval(g, x, y, 16, 4, c); oval(g, x - 6, y - 3, 7, 4, c); oval(g, x + 7, y - 2, 6, 3, c);
     }
 
-    if (!night && !grey) for (let i = 0; i < 3; i++) { // gaivotas
+    if (!night && !grey) for (let i = 0; i < 3; i++) { // seagulls
       const x = (t / 90 + i * 23) % (W + 60) - 30, y = hz * .3 + i * 6 + Math.sin(t / 700 + i) * 3;
       const flap = Math.sin(t / 160 + i) > 0 ? -1 : 1;
       rect(g, x, y, 1, 1, "#fff");
@@ -89,7 +89,7 @@ const Scene = (() => {
     const near = night ? "#0c0d24" : p === "day" ? "#4a6670" : "#3d2a4d";
     const roof = night ? "#4a2233" : "#b5573f";
 
-    // colina e Torre dos Clérigos
+    // hill and Clérigos Tower
     oval(g, W * .18, hz + 8, W * .3, hz * .2, far);
     const tx = W * .2, base = hz + 8 - hz * .2 + 2, th = Math.min(34, hz * .3);
     rect(g, tx - 4, base - th, 9, th + 4, far);
@@ -99,7 +99,7 @@ const Scene = (() => {
     rect(g, tx, base - th - 13, 1, 3, far);
     rect(g, tx - 1, base - th + 6, 3, 4, night ? "#ffd36b" : "#00000040");
 
-    // Ponte D. Luís I: arco de ferro e dois tabuleiros
+    // Dom Luís I Bridge: iron arch and two decks
     const iron = night ? "#59628f" : "#4b5566";
     const x0 = W * .52, x1 = W * .94, mid = (x0 + x1) / 2, half = (x1 - x0) / 2;
     const up = Math.round(hz - Math.min(34, hz * .34)), low = hz - 7;
@@ -120,14 +120,14 @@ const Scene = (() => {
     rect(g, W * .48, low, W * .5, 2, iron);
     for (const x of [x0, x1]) rect(g, x - 2, up, 4, hz - up, iron);
     if (night) for (let x = W * .48; x < W; x += 9) rect(g, x, up - 1, 1, 1, "#ffd36b");
-    // metro amarelo a atravessar o tabuleiro de cima
+    // yellow metro crossing the upper deck
     const metro = (t / 45) % (W * 1.6);
     if (metro > W * .46 && metro < W) {
       rect(g, metro, up - 4, 18, 4, "#f2c230");
       for (let i = 2; i < 17; i += 4) rect(g, metro + i, up - 3, 2, 2, night ? "#fff6c4" : "#3a4a5a");
     }
 
-    // casas coloridas da Ribeira
+    // colourful Ribeira houses
     const walls = ["#e0a43c", "#c9534a", "#4f84b5", "#e8d9b5", "#b86b9a", "#5f9e8a"];
     for (let x = 0, i = 0; x < W * .5; i++) {
       const w = 6 + Math.floor(rand(i) * 6), h = 9 + Math.floor(rand(i + 40) * 16);
@@ -158,7 +158,7 @@ const Scene = (() => {
     if (hover) { ctx.strokeStyle = "#ffe08a"; ctx.beginPath(); ctx.ellipse(x, y + 1, r + 4 + Math.sin(t / 150), r * .3 + 3, 0, 0, Math.PI * 2); ctx.stroke(); }
     oval(ctx, x, y, r, r * .3, "#2e7d46");
     oval(ctx, x - 1, y - 1, r - 3, r * .3 - 2, "#43a35a");
-    ctx.fillStyle = "#1f5a38"; // o corte da folha
+    ctx.fillStyle = "#1f5a38"; // the notch in the leaf
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + r, y + 1); ctx.lineTo(x + r - 3, y + r * .3); ctx.fill();
     if (flower) { oval(ctx, x - r + 4, y - 2, 3, 1, "#ff9ecb"); rect(ctx, x - r + 3, y - 4, 3, 2, "#ffd1e6"); rect(ctx, x - r + 4, y - 3, 1, 1, "#ffe08a"); }
   }
@@ -175,7 +175,7 @@ const Scene = (() => {
       else for (let i = 0; i < 12; i++) rect(ctx, shooting.x + k * 50 - i * 2, shooting.y + k * 22 - i, 2, 1, `rgba(255,250,220,${(1 - i / 12) * (1 - k)})`);
     }
 
-    // água: o reflexo é a cena de cima, linha a linha, a ondular
+    // water: the reflection is the scene above, row by row, rippling
     for (let y = 0; y < H - hz; y++) {
       const off = Math.round(Math.sin(time / 600 + y / 2.5) * (1 + y / 40));
       ctx.drawImage(land, 0, Math.max(0, hz - 1 - y), W, 1, off, hz + y, W, 1);
@@ -202,7 +202,7 @@ const Scene = (() => {
       pad(Math.round(fx * W), Math.round(fy * H) + bob(name, time), 17, name !== "hello", hover === name, time);
     }
 
-    // peixe a saltar
+    // jumping fish
     if (moving && !fish && Math.random() < .002) fish = { x: 20 + Math.random() * (W - 40), y: hz + 14 + Math.random() * 20, t };
     if (fish) {
       const k = (t - fish.t) / 800;
@@ -213,7 +213,7 @@ const Scene = (() => {
       }
     }
 
-    // candeeiro: aceso quando estou online
+    // lantern: lit when I'm online
     const [lx, ly] = [spots.lantern[0] * W, spots.lantern[1] * H];
     const lit = state.online && !(t < flicker && Math.floor(t / 70) % 2);
     oval(ctx, lx, ly + 2, 14, 4, "#1d3b2a");
@@ -222,7 +222,7 @@ const Scene = (() => {
     rect(ctx, lx - 4, ly - 35, 9, 10, "#2a1c10");
     rect(ctx, lx - 3, ly - 33, 7, 7, lit ? "#ffe08a" : "#3d4250");
 
-    // rádio em cima de um tronco, a pular com a música
+    // radio on a log, bouncing to the music
     const [rx, ry] = [spots.radio[0] * W, spots.radio[1] * H];
     const playing = state.online && state.music;
     const beat = playing && moving && t % 500 < 110 ? 1 : 0;
@@ -239,7 +239,7 @@ const Scene = (() => {
 
     if (state.party) Party.bunting(ctx, W, H, time, moving);
 
-    // juncos nas margens
+    // reeds on the banks
     for (let i = 0; i < 36; i++) {
       const left = i % 2 === 0;
       const x = left ? rand(i) * W * .08 : W - rand(i) * W * .08;
@@ -250,7 +250,7 @@ const Scene = (() => {
       if (i % 3 === 0) rect(ctx, x + sway - 1, H - h - 6, 3, 7, "#4a2c18");
     }
 
-    // um pirilampo por visitante único (até 60); fogem do rato
+    // one firefly per unique visitor (up to 60); they flee from the mouse
     for (let i = 0; i < Math.min(60, state.uniques); i++) {
       const f = flies[i];
       f.px *= .94; f.py *= .94;
@@ -279,7 +279,7 @@ const Scene = (() => {
     }
   }
 
-  // efeitos por cima de tudo
+  // effects on top of everything
   function drawEffects(t, tongue) {
     o.clearRect(0, 0, W, H);
     Party.effects(o, t);
@@ -323,7 +323,7 @@ const Scene = (() => {
     flickerLantern: () => (flicker = now() + 600),
     shootingStar: (x, y) => (shooting = { x, y, t: now() }),
     heart: (x, y) => hearts.push({ x, y, dx: (Math.random() - .5) * 14, t: now() }),
-    // pirilampo mais perto de um ponto, dentro do alcance
+    // closest firefly to a point, within range
     nearestFly(x, y, range, count, t) {
       let best = null, bestD = range;
       flies.slice(0, Math.min(60, count)).forEach((f) => {

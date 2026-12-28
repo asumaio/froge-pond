@@ -1,4 +1,4 @@
-// Servidor do site: ficheiros de public/ e a API. Sem dependências.
+// Website server: files from public/ plus the API. No dependencies.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -18,7 +18,7 @@ const HEADERS = {
     "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:",
 };
 
-// atrás de um proxy, o IP real é o último que o proxy acrescentou
+// behind a proxy, the real IP is the last one the proxy appended
 const clientIp = (req) =>
   (config.trustProxy && req.headers["x-forwarded-for"]?.split(",").at(-1).trim()) || req.socket.remoteAddress || "";
 

@@ -1,15 +1,15 @@
-// Rotas da API do lago.
+// Pond API routes.
 import crypto from "node:crypto";
 import * as external from "./external.js";
 
 const MINUTE = 60 * 1000;
-const VISIT_GAP = 30 * MINUTE;      // uma visita nova após 30 min sem aparecer
-const OFFLINE_AFTER = 90 * 1000;    // sem sinal do PC há 90 s: offline
-const PETS_PER_MINUTE = 60;         // limite de festas por visitante
-const POSTS_PER_MINUTE = 120;       // limite de pedidos de escrita por IP
+const VISIT_GAP = 30 * MINUTE;      // a new visit after 30 min away
+const OFFLINE_AFTER = 90 * 1000;    // no signal from the PC for 90 s: offline
+const PETS_PER_MINUTE = 60;         // petting limit per visitor
+const POSTS_PER_MINUTE = 120;       // write request limit per IP
 
 const sha = (s) => crypto.createHash("sha256").update(s).digest();
-// compara segredos sem revelar, pelo tempo de resposta, onde diferem
+// compares secrets without revealing, through response time, where they differ
 const sameSecret = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
 const text = (v) => (typeof v === "string" ? v.slice(0, 120) : "");
 
@@ -23,7 +23,7 @@ export function createApi({ db, config, sources = external, now = Date.now }) {
     return posts.get(ip) > POSTS_PER_MINUTE;
   }
 
-  // guarda respostas externas; se a fonte falhar, devolve a última boa e tenta daqui a um minuto
+  // caches external responses; if the source fails, returns the last good one and retries in a minute
   const pending = new Map();
   async function cached(key, ttl, load) {
     const row = db.read(key);
@@ -48,7 +48,7 @@ export function createApi({ db, config, sources = external, now = Date.now }) {
     return { online, music: online ? JSON.parse(row.body).music : null };
   }
 
-  // o PC envia o seu sinal de vida e a música atual
+  // the PC sends its heartbeat and current song
   function setStatus(headers, body) {
     if (!sameSecret(headers.authorization || "", "Bearer " + config.statusToken)) return [401, { error: "unauthorized" }];
     if (!body) return [400, { error: "bad request" }];
@@ -58,14 +58,14 @@ export function createApi({ db, config, sources = external, now = Date.now }) {
     return [200, { ok: true }];
   }
 
-  // visitas e festas
+  // visits and pets
   function visit(path, { headers, ip, body }) {
-    // só o próprio site pode escrever
+    // only the site itself may write
     if (headers.origin && URL.parse(headers.origin)?.host !== headers.host) return [403, { error: "forbidden" }];
     const agent = headers["user-agent"] || "";
     if (/bot|crawl|spider|preview/i.test(agent)) return [200, db.counts()];
 
-    // identifica o visitante sem guardar o IP
+    // identifies the visitor without storing the IP
     const hash = crypto.createHmac("sha256", config.visitorSecret).update(ip + "|" + agent).digest("hex");
     const at = now();
     const seen = db.touchVisitor(hash, at);
@@ -83,7 +83,7 @@ export function createApi({ db, config, sources = external, now = Date.now }) {
     return [200, db.counts()];
   }
 
-  // devolve [código HTTP, dados]
+  // returns [HTTP status, data]
   return async function handle({ method, path, headers, ip, body }) {
     if (method === "GET" && path === "/api/state") {
       const user = config.githubUser;

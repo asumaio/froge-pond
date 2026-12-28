@@ -1,4 +1,4 @@
-# segredos e dados: nunca publicar
+# secrets and data: never publish
 .env
 .env.*
 !.env.example
@@ -6,6 +6,6 @@
 *.sqlite*
 agent/config.json
 
-# ferramentas locais
+# local tooling
 .claude/
 node_modules/

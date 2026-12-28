@@ -1,4 +1,4 @@
-// Base de dados SQLite (incluída no Node).
+// SQLite database (built into Node).
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
@@ -15,7 +15,7 @@ export function openDb(file) {
   return {
     bump,
     counts: () => ({ visits: counter("visits"), pets: counter("pets"), uniques: get("SELECT COUNT(*) AS n FROM visitors").n }),
-    // regista a passagem de um visitante e devolve o que se sabia dele antes
+    // records a visit and returns what was known about the visitor before
     touchVisitor(hash, now) {
       const added = run("INSERT OR IGNORE INTO visitors (hash, first_seen, last_seen) VALUES (?, ?, ?)", hash, now, now).changes > 0;
       const before = get("SELECT last_seen, pet_minute, pet_count FROM visitors WHERE hash = ?", hash);

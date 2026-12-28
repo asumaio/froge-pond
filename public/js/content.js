@@ -1,4 +1,4 @@
-// ---------- conteúdo ----------
+// ---------- content ----------
 document.querySelectorAll("[data-cfg]").forEach((e) => (e.textContent = CONFIG[e.dataset.cfg]));
 const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 CONFIG.facts.forEach((f) => $("#facts").append(el("li", f)));
