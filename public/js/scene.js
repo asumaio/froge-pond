@@ -29,7 +29,9 @@ const Scene = (() => {
     canvas.width = land.width = overlay.width = obj.width = W;
     canvas.height = land.height = overlay.height = obj.height = H;
     hz = Math.round(H * .52);
-    spots = box.width < 700 ? TALL : WIDE;
+    spots = { ...(box.width < 700 ? TALL : WIDE) };
+    const lowest = (H - Math.ceil(92 / S)) / H; // leave room for its label and the hint below
+    spots.github = [spots.github[0], Math.min(spots.github[1], lowest)];
     return { S, W, H, hz, spots };
   }
 
@@ -113,13 +115,8 @@ const Scene = (() => {
 
     // Dom Luís I Bridge: iron arch and two decks
     const iron = night ? "#59628f" : "#4b5566";
-    const x0 = W * .52, x1 = W * .94, mid = (x0 + x1) / 2, half = (x1 - x0) / 2;
+    const x0 = W * .52, x1 = W * .9, mid = (x0 + x1) / 2, half = (x1 - x0) / 2;
     const up = Math.round(hz - Math.min(34, hz * .34)), low = hz - 7;
-    // Serra do Pilar
-    oval(g, W * 1.02, hz + 4, W * .11, hz - up + 2, far);
-    rect(g, W * .94, up - 8, 12, 8, far); oval(g, W * .94 + 6, up - 9, 5, 4, far);
-    rect(g, W * .94 + 8, up - 8, 4, 8, "#00000038"); rect(g, W * .94, up - 8, 1, 8, "#ffffff22");
-    oval(g, W * .94 + 4, up - 10, 2, 2, "#ffffff18");
     for (let x = x0; x <= x1; x++) {
       const k2 = 1 - ((x - mid) / half) ** 2;
       const y = hz - (hz - up - 3) * k2;
@@ -139,12 +136,112 @@ const Scene = (() => {
       rect(g, x - 3, hz - 3, 6, 3, iron); rect(g, x - 3, hz - 3, 6, 1, "#ffffff30");
     }
     if (night) for (let x = W * .48; x < W; x += 9) rect(g, x, up - 1, 1, 1, "#ffd36b");
-    // yellow metro crossing the upper deck
-    const metro = (t / 45) % (W * 1.6);
-    if (metro > W * .46 && metro < W) {
-      rect(g, metro, up - 4, 18, 4, "#f2c230");
-      for (let i = 2; i < 17; i += 4) rect(g, metro + i, up - 3, 2, 2, night ? "#fff6c4" : "#3a4a5a");
+    // the two banks: rounded hills lit from the upper left, drawn over the ends of the decks
+    const tone = night
+      ? { deep: "#10132e", shade: "#161a3b", base: "#1d2249", light: "#272d5c", rim: "#3d4680", leaf: "#141c3a", leafLit: "#2b3a66", stone: "#333a70", stoneLit: "#4a5290", stoneDark: "#22264e", roof: "#3a2a4e" }
+      : p === "day"
+      ? { deep: "#3c5c50", shade: "#4a705a", base: "#5d8764", light: "#77a270", rim: "#a3c489", leaf: "#35604a", leafLit: "#86b56c", stone: "#b7b0a2", stoneLit: "#ddd7c8", stoneDark: "#807a70", roof: "#b5573f" }
+      : { deep: "#35244a", shade: "#452f57", base: "#5a3e68", light: "#765078", rim: "#b47a84", leaf: "#33244a", leafLit: "#8a5c7c", stone: "#8d6f8a", stoneLit: "#c09aa0", stoneDark: "#5c4664", roof: "#8a3f45" };
+
+    const halfAt = (rx, top, y) => Math.round(rx * Math.max(0, 1 - ((hz + 4 - y) / (hz + 4 - top)) ** 4) ** .25);
+    const bank = (cx, rx, top, seed) => {
+      const ry = hz + 4 - top;
+      // bands of light, with a checkerboard where one turns into the next
+      const bands = [tone.deep, tone.shade, tone.base, tone.light];
+      for (let y = top; y <= hz + 4; y++) {
+        const w = halfAt(rx, top, y), down = (y - top) / ry;
+        for (let dx = -w; dx <= w; dx++) {
+          const lit = 2.3 - (dx / rx) * 1.7 - down * 1.3 + (((cx + dx + y) & 1) ? .22 : -.22);
+          rect(g, cx + dx, y, 1, 1, bands[Math.max(0, Math.min(3, Math.floor(lit)))]);
+        }
+        rect(g, cx - w, y, 2, 1, tone.rim);
+      }
+      for (let x = -halfAt(rx, top, top + 1); x <= 0; x++) rect(g, cx + x, top, 1, 1, tone.rim);
+      // rocky ledges
+      for (let k = 0; k < 4; k++) {
+        const y = top + Math.round(ry * (.2 + k * .17)), w = halfAt(rx, top, y);
+        const x = cx - w + 3 + Math.floor(rand(seed + k) * w), len = 5 + Math.floor(rand(seed + k + 9) * 9);
+        rect(g, x, y, len, 1, tone.stone); rect(g, x, y + 1, len, 1, tone.deep);
+      }
+      // clumps of trees, each lit on top
+      for (let k = 0; k < 34; k++) {
+        const y = top + 6 + Math.floor(rand(seed + k * 3) * (ry - 8));
+        const w = halfAt(rx, top, y) - 3;
+        const x = cx + Math.round((rand(seed + k * 7 + 1) * 2 - 1) * w);
+        const r = 1 + Math.floor(rand(seed + k * 11) * 2.6);
+        oval(g, x + 1, y + 1, r, r, tone.deep);
+        oval(g, x, y, r, r, tone.leaf);
+        rect(g, x - r + 1, y - r, r, 1, tone.leafLit); rect(g, x - r, y - r + 1, 1, 1, tone.leafLit);
+      }
+    };
+
+    const top = up - 14, seBase = top + 4;
+    const seX = Math.round(W * .43), seR = Math.max(18, Math.round(W * .09));
+    // the right hill starts at the end of the bridge and is wide enough to hold the monastery
+    const pilarR = Math.max(28, Math.round(W * .12));
+    const pilarX = Math.min(Math.round(W * .9) + Math.round(pilarR * .8), W - 18 + halfAt(pilarR, top, seBase));
+    bank(seX, seR, top, 500);
+    bank(pilarX, pilarR, top, 900);
+
+    // a stone building: lit face on the left, shaded face on the right
+    const block = (x, y, w, h) => {
+      const side = Math.ceil(w * .6);
+      rect(g, x, y, w, h, tone.stone);
+      rect(g, x, y, 1, h, tone.stoneLit); rect(g, x, y, side, 1, tone.stoneLit);
+      rect(g, x + side, y, w - side, h, tone.stoneDark);
+      rect(g, x, y + h, w, 1, tone.deep);
+    };
+    const tiles = (x, y, w) => { rect(g, x, y, w, 1, tone.roof); rect(g, x + 1, y - 1, w - 2, 1, tone.roof); };
+    const glow = night ? "#ffd36b" : "#2a2333";
+
+    // the Sé: two square towers with domes, and the nave with its rose window
+    block(seX - 4, seBase - 11, 9, 11); tiles(seX - 4, seBase - 12, 9); rect(g, seX, seBase - 16, 1, 3, tone.stoneLit);
+    for (const x of [seX - 9, seX + 5]) {
+      block(x, seBase - 16, 5, 16); rect(g, x - 1, seBase - 17, 7, 1, tone.stoneLit);
+      block(x + 1, seBase - 20, 3, 3); rect(g, x + 2, seBase - 22, 1, 2, tone.stoneDark);
+      rect(g, x + 2, seBase - 13, 1, 3, glow);
     }
+    rect(g, seX - 1, seBase - 9, 3, 3, glow); rect(g, seX - 1, seBase - 3, 3, 3, tone.deep);
+
+    // Serra do Pilar: the round church and its cloister
+    const px = W - 10;
+    block(px - 7, seBase - 7, 16, 7); tiles(px - 7, seBase - 8, 16);
+    block(px - 4, seBase - 13, 9, 5); block(px - 2, seBase - 16, 5, 2); tiles(px - 2, seBase - 17, 5);
+    rect(g, px, seBase - 21, 1, 3, tone.stoneLit);
+    for (const d of [-4, 0, 4]) rect(g, px + d, seBase - 5, 1, 3, glow);
+    for (const d of [-2, 2]) rect(g, px + d, seBase - 12, 1, 2, glow);
+
+    // tunnel mouths, fully inside the hills
+    const west = seX + halfAt(seR, top, up - 8) - 1, east = pilarX - halfAt(pilarR, top, up - 8) + 1;
+
+    // the upper deck runs over the hillside, right into the mouths
+    for (const [a, b] of [[west, seX + seR + 2], [pilarX - pilarR - 2, east]]) {
+      rect(g, a, up, b - a, 2, iron); rect(g, a, up, b - a, 1, "#ffffff35"); rect(g, a, up + 2, b - a, 1, "#00000055");
+    }
+
+    const inside = night ? "#07081a" : "#22313f";
+    for (const x of [west - 6, east]) { // an arch with a light stone rim
+      rect(g, x + 1, up - 7, 4, 1, "#ffffff38"); rect(g, x, up - 6, 6, 8, "#ffffff38");
+      rect(g, x + 1, up - 6, 4, 8, inside); rect(g, x + 2, up - 7, 2, 1, inside);
+    }
+
+    // the track carries on into the dark
+    for (const x of [west - 5, east]) {
+      rect(g, x, up, 5, 2, iron); rect(g, x, up, 5, 1, "#ffffff70");
+    }
+
+    // yellow metro: drawn after the mouths so it comes out of their dark inside
+    const metro = west - 30 + (t / 45) % (east - west + W * .6);
+    g.save();
+    g.beginPath(); g.rect(west - 5, up - 6, east - west + 10, 7); g.clip();
+    rect(g, metro, up - 4, 22, 4, "#f2c230"); rect(g, metro, up - 4, 22, 1, "#ffe27a"); rect(g, metro + 10, up - 4, 1, 4, "#8a6d1c");
+    for (let k = 2; k < 21; k += 4) rect(g, metro + k, up - 3, 2, 2, night ? "#fff6c4" : "#3a4a5a");
+    g.restore();
+    // shadow inside the tunnel: darker the deeper it goes
+    ["f0", "b8", "78", "38"].forEach((alpha, k) => {
+      rect(g, west - 5 + k, up - 6, 1, 8, inside + alpha);
+      rect(g, east + 4 - k, up - 6, 1, 8, inside + alpha);
+    });
 
     // colourful Ribeira houses
     const walls = ["#e0a43c", "#c9534a", "#4f84b5", "#e8d9b5", "#b86b9a", "#5f9e8a"];
@@ -246,13 +343,13 @@ const Scene = (() => {
   }
 
   // upside-down, wobbling, fading copy of whatever `paint` draws, below its waterline
-  function mirror(time, base, tall, paint) {
+  function mirror(time, base, tall, paint, wobble = 1, fade = tall + 6) {
     const b = Math.round(base);
     oc.clearRect(0, 0, W, H);
     paint(oc);
     for (let k = 1; k <= tall; k++) {
-      const off = Math.round(Math.sin(time / 500 + k / 1.7) * Math.min(2, k / 9));
-      ctx.globalAlpha = .5 * (1 - k / (tall + 6));
+      const off = Math.round(Math.sin(time / 500 + k / 1.7) * Math.min(2, k / 9) * wobble);
+      ctx.globalAlpha = .5 * (1 - k / fade);
       ctx.drawImage(obj, 0, b - k, W, 1, off, b + k - 1, W, 1);
     }
     ctx.globalAlpha = 1;
@@ -260,7 +357,6 @@ const Scene = (() => {
 
   function pad(x, y, r, flower, hover, t) {
     const ry = Math.round(r * .3);
-    oval(ctx, x + 3, y + 4, r, ry, "#00000030"); oval(ctx, x + 2, y + 3, r - 1, ry, "#00000045"); // shadow on the water
     if (hover) { ctx.strokeStyle = "#ffe08a"; ctx.beginPath(); ctx.ellipse(x, y + 1, r + 4 + Math.sin(t / 150), r * .3 + 3, 0, 0, Math.PI * 2); ctx.stroke(); }
     oval(ctx, x, y + 2, r, ry, "#14432a");     // underside
     oval(ctx, x, y + 1, r, ry, "#1f5a38");     // thickness of the leaf
@@ -367,7 +463,8 @@ const Scene = (() => {
 
     // reflections and soft shadows go first: ripples and objects are drawn over them
     mirror(time, boat.y + 4, 24, (c) => rabelo(c, boat, dark));
-    mirror(time, ly + 3, 40, (c) => lantern(c, lx, ly, lit, time));
+    mirror(time, ly + 3, 42, (c) => lantern(c, lx, ly, lit, time), 0, 80); // no wobble: a thin post turns into squiggles
+    if (lit) for (const [r, a] of [[13, "0c"], [9, "12"], [5, "1c"]]) oval(ctx, lx, ly + 35, r, r - 2, "#ffd36b" + a);
     mirror(time, ry + 3, 28, (c) => radio(c, rx, ry, beat));
     if (duck) mirror(time, duck.y + 2, 11, paintDuck);
     if (froge) {
@@ -412,10 +509,6 @@ const Scene = (() => {
     if (duck) paintDuck(ctx);
 
     island(lx, ly + 2, lit);
-    if (lit) for (let k = 0; k < 14; k++) { // the light shimmering on the water
-      const w = Math.max(1, Math.round(7 - k * .4 + Math.sin(time / 260 + k * 1.9) * 2));
-      rect(ctx, lx - w / 2 + Math.sin(time / 400 + k) * 1.5, ly + 8 + k * 3, w, 1, `rgba(255,211,107,${.42 * (1 - k / 14)})`);
-    }
     lantern(ctx, lx, ly, lit, time);
     radio(ctx, rx, ry, beat); // bouncing to the music
     if (playing && moving && Math.random() < .02) note(t, false);
