@@ -9,18 +9,18 @@ const Events = (() => {
 
   // hat and prop are what Froge wears and holds
   const LIST = {
-    christmas: { short: "Natal", name: "Feliz Natal!", greet: "ho ho ribbit!", hat: "santa" },
+    christmas: { short: "Christmas", name: "Merry Christmas!", greet: "ho ho ribbit!", hat: "santa" },
     halloween: { short: "Halloween", name: "Happy Halloween!", greet: "boo! did i scare you?", hat: "witch" },
-    saints: { short: "Todos os Santos", name: "Dia de Todos os Santos", greet: "pão por Deus?", prop: "candle" },
-    valentine: { short: "Dia dos Namorados", name: "Dia dos Namorados", greet: "you make my heart go ribbit.", prop: "carnation" },
-    birthday: { short: "Asuma's birthday", name: "Parabéns, Asuma!", greet: "happy birthday, Asuma!", hat: "party", prop: "blower" },
-    carnival: { short: "Carnaval", name: "É Carnaval!", greet: "nobody will know it's me.", hat: "jester" },
-    easter: { short: "Páscoa", name: "Feliz Páscoa!", greet: "i found an egg.", hat: "bunny" },
-    april25: { short: "25 de Abril", name: "25 de Abril, sempre!", greet: "liberdade!", prop: "carnation" },
-    may1: { short: "1º de Maio", name: "1º de Maio", greet: "no work today.", hat: "flowers" },
-    june10: { short: "Dia de Portugal", name: "Dia de Portugal", greet: "viva Portugal!", prop: "flag" },
-    oct5: { short: "5 de Outubro", name: "5 de Outubro", greet: "viva a República!", prop: "flag" },
-    dec1: { short: "1º de Dezembro", name: "1º de Dezembro", greet: "viva a independência!", prop: "flag" },
+    saints: { short: "All Saints' Day", name: "All Saints' Day", greet: "any sweets for the saints?", prop: "candle" },
+    valentine: { short: "Valentine's Day", name: "Happy Valentine's Day!", greet: "you make my heart go ribbit.", prop: "carnation" },
+    birthday: { short: "Asuma's birthday", name: "Happy birthday, Asuma!", greet: "happy birthday, Asuma!", hat: "party", prop: "blower" },
+    carnival: { short: "Carnival", name: "It's Carnival!", greet: "nobody will know it's me.", hat: "jester" },
+    easter: { short: "Easter", name: "Happy Easter!", greet: "i found an egg.", hat: "bunny" },
+    april25: { short: "Freedom Day", name: "Happy Freedom Day!", greet: "freedom!", prop: "carnation" },
+    may1: { short: "May Day", name: "Happy May Day!", greet: "no work today.", hat: "flowers" },
+    june10: { short: "Portugal Day", name: "Portugal Day", greet: "long live Portugal!", prop: "flag" },
+    oct5: { short: "Republic Day", name: "Republic Day", greet: "long live the Republic!", prop: "flag" },
+    dec1: { short: "Restoration Day", name: "Restoration Day", greet: "long live independence!", prop: "flag" },
   };
 
   function on(year, month, day) {
