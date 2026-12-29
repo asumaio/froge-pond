@@ -27,6 +27,9 @@ function showInfo(key) {
   $("#info-title").textContent = title;
   $("#info-tag").textContent = tag;
   $("#info-text").textContent = text;
+  const fresh = Album.discover(key), line = $("#info-new");
+  line.hidden = !fresh;
+  line.textContent = fresh ? `new in your pond album! ${Album.count()}` : "";
   const card = $("#info");
   card.hidden = false;
   card.style.animation = "none"; void card.offsetWidth; card.style.animation = ""; // pop again

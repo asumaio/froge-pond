@@ -136,6 +136,16 @@ function drawFroge(canvas, s) {
     cast(14, 13 + y, 12);
   }
 
+  if (s.hat === "captain") { // the prize for filling the pond album
+    const y = b;
+    rect(12, 3 + y, 16, 7, OUT); rect(11, 9 + y, 18, 5, OUT);
+    rect(13, 4 + y, 14, 5, "#f4f6fb"); rect(13, 4 + y, 6, 1, "#ffffff"); rect(23, 5 + y, 4, 4, "#c3c9da"); // white top
+    rect(12, 9 + y, 16, 2, "#26365c"); rect(12, 9 + y, 6, 1, "#4a619a"); rect(24, 9 + y, 4, 2, "#172340"); // navy band
+    rect(19, 6 + y, 2, 4, "#ffd35c"); rect(18, 7 + y, 4, 1, "#ffd35c"); rect(18, 9 + y, 1, 1, "#ffd35c"); rect(21, 9 + y, 1, 1, "#ffd35c"); // anchor
+    rect(12, 11 + y, 16, 2, "#14141c"); rect(13, 11 + y, 6, 1, "#4a4a5e"); // visor
+    cast(12, 14 + y, 16); cast(14, 15 + y, 12);
+  }
+
   if (s.hat === "wizard") {
     const y = b;
     const row = (i) => [19 - Math.floor(i / 2), 2 + Math.floor(i / 2) * 2];

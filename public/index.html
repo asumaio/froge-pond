@@ -34,6 +34,7 @@
         <p><b id="pets">0</b> <span id="pets-label">pets for froge</span></p>
       </div>
       <button type="button" id="play">catch fireflies</button>
+      <button type="button" id="album-open">pond album <b id="album-count"></b></button>
     </div>
 
     <div class="hud right wood">
@@ -77,6 +78,14 @@
       <h2 id="info-title"></h2>
       <small id="info-tag"></small>
       <p id="info-text"></p>
+      <small id="info-new" hidden></small>
+    </aside>
+
+    <aside id="album" role="dialog" aria-labelledby="album-title" hidden>
+      <button type="button" class="close" id="album-close" aria-label="Close">x</button>
+      <h2 id="album-title">pond album</h2>
+      <p id="album-total"></p>
+      <div id="album-list"></div>
     </aside>
 
     <article id="note" role="dialog" aria-modal="false" hidden>
@@ -138,6 +147,7 @@
   <script src="js/newyear.js"></script>
   <script src="js/game.js"></script>
   <script src="js/quirks.js"></script>
+  <script src="js/album.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
