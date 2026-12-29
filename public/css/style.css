@@ -1,4 +1,7 @@
 * { box-sizing: border-box; }
+/* phones: no blue box over what is tapped, and no accidental selecting (keyboard focus still shows) */
+html { -webkit-tap-highlight-color: transparent; }
+#pond { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html, body { height: 100%; margin: 0; }
 body { background: #07130f; color: #f4ead2; font: 20px/1.2 "VT323", monospace; }
 #pond { position: relative; height: 100%; min-height: 560px; overflow: hidden; }

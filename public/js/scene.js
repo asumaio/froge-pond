@@ -20,11 +20,12 @@ const Scene = (() => {
   const rand = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 
   // positions as fractions of the screen
-  const WIDE = { lantern: [.09, .66], radio: [.83, .66], hello: [.5, .73], about: [.24, .82], projects: [.75, .80], github: [.53, .90] };
+  const WIDE = { lantern: [.09, .66], radio: [.83, .66], hello: [.5, .73], about: [.25, .81], projects: [.74, .80], github: [.53, .89] };
   const TALL = { lantern: [.2, .62], radio: [.74, .62], hello: [.5, .72], about: [.24, .81], projects: [.74, .815], github: [.45, .89] };
 
   function resize() {
-    S = innerHeight < 500 || innerWidth < 700 ? 2 : 4; // small screens need a wider pond
+    // small screens need a wider pond; only very large ones get the biggest pixels
+    S = innerHeight < 500 || innerWidth < 700 ? 2 : innerWidth < 2400 ? 3 : 4;
     const box = canvas.getBoundingClientRect();
     W = Math.ceil(box.width / S);
     H = Math.ceil(box.height / S);
@@ -480,7 +481,7 @@ const Scene = (() => {
       drawFroge(her, { girl: true, blink, breath, lookX: -1, lookY: 0 });
     }
     herSpot = { x, y };
-    pad(x, y, 15, true, false, time);
+    pad(x, y, narrow ? 15 : 19, true, false, time);
     mirror(time, y + 2, 28, (c) => c.drawImage(her, x - 20, y - 36), 1, 36);
     oval(ctx, x + 2, y + 1, 13, 3, "#00000055");
     ctx.drawImage(her, x - 20, y - 36);
@@ -559,7 +560,7 @@ const Scene = (() => {
 
     for (const name of ["hello", "about", "projects", "github"]) {
       const [fx, fy] = spots[name];
-      pad(Math.round(fx * W), Math.round(fy * H) + bob(name, time), 17, name !== "hello", hover === name, time);
+      pad(Math.round(fx * W), Math.round(fy * H) + bob(name, time), W * S < 700 ? 17 : 22, name !== "hello", hover === name, time);
     }
 
     herSpot = null;
