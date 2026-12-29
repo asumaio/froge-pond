@@ -31,7 +31,7 @@ function say(text, ms = 2200) {
   lineUntil = performance.now() + ms;
 }
 const speech = (t) =>
-  t < lineUntil ? line : state.happy ? "♥ ribbit ♥" : !state.online ? "zzz..."
+  t < lineUntil ? line : state.happy ? "♥ ribbit ♥" : !state.online && !state.fireworks ? "zzz..."
     : state.fireworks ? "happy new year!"
     : state.party ? "happy São João!"
     : state.weather === "clear" && isDay() ? "what a nice day."
@@ -129,7 +129,7 @@ function drawFrog(t, air) {
   const look = (d) => (Math.abs(d) < 8 ? 0 : Math.sign(d));
   const s = {
     hat,
-    asleep: !state.online && !state.happy,
+    asleep: !state.online && !state.happy && !state.fireworks,
     happy: state.happy,
     blink: t > blinkAt,
     breath: fx.checked && Math.floor(t / (state.online ? 700 : 1300)) % 2 === 1,
