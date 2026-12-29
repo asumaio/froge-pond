@@ -21,16 +21,18 @@ const Scene = (() => {
 
   // positions as fractions of the screen
   const WIDE = { lantern: [.09, .66], radio: [.83, .66], hello: [.5, .73], about: [.24, .82], projects: [.75, .80], github: [.53, .90] };
-  const TALL = { lantern: [.2, .60], radio: [.74, .60], hello: [.5, .70], about: [.24, .79], projects: [.74, .80], github: [.45, .87] };
+  const TALL = { lantern: [.2, .62], radio: [.74, .62], hello: [.5, .72], about: [.24, .81], projects: [.74, .815], github: [.45, .89] };
 
   function resize() {
-    S = innerHeight < 500 ? 2 : innerWidth < 700 ? 3 : 4;
+    S = innerHeight < 500 || innerWidth < 700 ? 2 : 4; // small screens need a wider pond
     const box = canvas.getBoundingClientRect();
     W = Math.ceil(box.width / S);
     H = Math.ceil(box.height / S);
     canvas.width = land.width = overlay.width = obj.width = W;
     canvas.height = land.height = overlay.height = obj.height = H;
     hz = Math.round(H * .52);
+    // on a phone the fish keep to the open water below the lamp and the radio, away from the boats
+    Fish.lane(box.width < 700 ? Math.round(H * .66) - hz : 18, 14);
     spots = { ...(box.width < 700 ? TALL : WIDE) };
     const lowest = (H - Math.ceil(92 / S)) / H; // leave room for its label and the hint below
     spots.github = [spots.github[0], Math.min(spots.github[1], lowest)];
@@ -510,6 +512,8 @@ const Scene = (() => {
       mirror(time, water + 2, Math.round(28 + lift), (c) => c.drawImage(froge.img, Math.round(froge.x) - 20, Math.round(water - lift) - 36));
     }
     ripples = ripples.filter((r) => t - r.t < 1100);
+    ctx.save(); // a tap near the shore must not ripple over the hills, the houses or the bridge
+    ctx.beginPath(); ctx.rect(0, hz + 1, W, H - hz - 1); ctx.clip();
     for (const r of ripples) {
       const k = Math.max(0, (t - r.t) / 1100);
       ctx.strokeStyle = `rgba(215,240,255,${.7 * (1 - k)})`;
@@ -521,6 +525,7 @@ const Scene = (() => {
       const s = (t - d.t) / 1000;
       rect(ctx, d.x + d.vx * s, d.y + d.vy * s + 90 * s * s, 1, 2, "#cfeeff");
     }
+    ctx.restore();
     oval(ctx, boat.x + 3, boat.y + 5, 24, 3, "#0004"); oval(ctx, boat.x + 2, boat.y + 4, 19, 2, "#0006");
     Fleet.wake(ctx, boat.name, time, Math.round(boat.x), boat.y);
     oval(ctx, rx + 1, ry + 3, 21, 2, "#0005");

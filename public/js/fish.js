@@ -85,10 +85,11 @@ const Fish = (() => {
   // most of the time they jump; sometimes they just swim by
   const pickMode = () => { const r = Math.random(); return r < .45 ? "jump" : r < .75 ? "cruise" : "deep"; };
 
+  let lane = [18, 14]; // how far under the shore they swim, and how much that varies
   function start(name, t, W, hz, mode) {
     const dir = Math.random() < .5 ? -1 : 1;
     const x = 50 + Math.random() * (W - 100);
-    fish = { name, dir, x, y: hz + 18 + Math.random() * 14, t, hop: 0, hits: [], poked: false, splashed: false,
+    fish = { name, dir, x, y: hz + lane[0] + Math.random() * lane[1], t, hop: 0, hits: [], poked: false, splashed: false,
       mode: mode || pickMode() };
     last = name;
     next = t + 11000 + Math.random() * 13000;
@@ -284,5 +285,5 @@ const Fish = (() => {
     return { name: f.name, x: hit[0], y: hit[1] };
   }
 
-  return { names, draw, poke, send: (name, t, W, hz, mode) => start(name, t, W, hz, mode) };
+  return { names, draw, poke, lane: (top, depth) => (lane = [top, depth]), send: (name, t, W, hz, mode) => start(name, t, W, hz, mode) };
 })();

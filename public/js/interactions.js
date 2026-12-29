@@ -1,10 +1,11 @@
 // ---------- mouse ----------
 let pointer = null, hover = null;
+// the page can be touched before main.js has laid the scene out
 const toScene = (e) => {
   const box = $("#pond").getBoundingClientRect();
   return { x: (e.clientX - box.left) / layout.S, y: (e.clientY - box.top) / layout.S };
 };
-$("#pond").addEventListener("pointermove", (e) => (pointer = toScene(e)));
+$("#pond").addEventListener("pointermove", (e) => (pointer = layout ? toScene(e) : null));
 $("#pond").addEventListener("pointerleave", () => (pointer = null));
 for (const a of document.querySelectorAll(".pad")) {
   for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => (hover = a.dataset.pad));
@@ -29,6 +30,7 @@ function caughtFish({ name, x, y }) {
 }
 // tapping a fish, a boat, a monument, the water or the sky
 $("#scene").addEventListener("pointerdown", (e) => {
+  if (!layout) return;
   const p = toScene(e), caught = Scene.pokeFish(p.x, p.y), thing = caught ? caught.name : Scene.pick(p.x, p.y);
   if (thing) showInfo(thing);
   else hideInfo();
@@ -39,12 +41,13 @@ $("#scene").addEventListener("pointerdown", (e) => {
   else Scene.shootingStar(p.x, p.y);
 });
 $("#scene").addEventListener("pointermove", (e) => {
+  if (!layout) return;
   const p = toScene(e);
   $("#scene").style.cursor = Scene.pick(p.x, p.y) ? "pointer" : "";
 });
 // in June, every tap is a hammer bonk
 $("#pond").addEventListener("pointerdown", (e) => {
-  if (!state.party) return;
+  if (!state.party || !layout) return;
   const p = toScene(e);
   Party.bonk(p.x, p.y);
 });
