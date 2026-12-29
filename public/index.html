@@ -108,9 +108,9 @@
     <p class="hint">tap a lily pad. the pond has secrets.</p>
   </main>
 
-  <!-- Only shown on localhost: used to try out the different states -->
+  <!-- Shown on localhost or with ?preview: tries out the different states, only in this browser -->
   <details id="demo" hidden>
-    <summary>preview (local only)</summary>
+    <summary>preview</summary>
     <label>status <select id="demo-online"><option value="">real</option><option value="1">online</option><option value="0">offline</option></select></label>
     <label>music <select id="demo-music"><option value="">real</option><option value="1">playing</option><option value="0">nothing</option></select></label>
     <label>weather <select id="demo-weather">
@@ -129,6 +129,13 @@
     <label>fish <select id="demo-fish"><option value="">send one...</option><option value="salmonete">salmonete</option><option value="sardinha">sardinhas</option><option value="truta">truta</option><option value="savel">sável</option><option value="dourada">dourada</option><option value="lampreia">lampreia</option></select></label>
     <label>fish scene <select id="demo-swim"><option value="">random</option><option value="jump">jump</option><option value="cruise">surface</option><option value="deep">underwater</option></select></label>
     <label>boat <select id="demo-boat"><option value="">take turns</option><option value="rabelo">rabelo</option><option value="moliceiro">moliceiro</option><option value="traineira">traineira</option><option value="caravela">caravela</option><option value="xavega">xávega</option></select></label>
+    <label>hat <select id="demo-hat">
+      <option value="">pick one...</option><option value="none">no hat</option><option value="crown">crown</option><option value="wizard">wizard</option><option value="shades">shades</option><option value="captain">captain</option>
+    </select></label>
+    <label>scarf <select id="demo-scarf"><option value="">real</option><option value="1">on</option><option value="0">off</option></select></label>
+    <label>pond album <select id="demo-album"><option value="">mine</option><option value="none">empty</option><option value="all">complete</option></select></label>
+    <label>story card <select id="demo-card"><option value="">open one...</option></select></label>
+    <label>surprise <select id="demo-surprise"><option value="">pick one...</option><option value="duck">duck</option><option value="frogs">frog rain</option><option value="star">shooting star</option><option value="game">firefly game</option></select></label>
     <label><input type="checkbox" id="fx" checked> animations</label>
   </details>
 

@@ -22,12 +22,12 @@ const INFO = {
   lampreia: ["Lampreia", "lamprey · Minho and Douro", "A jawless fish with a sucker full of teeth, from a family older than the dinosaurs. In late winter it is cooked with rice, a prized delicacy."],
 };
 
-function showInfo(key) {
+function showInfo(key, peek) { // a peek from the preview panel does not count for the album
   const [title, tag, text] = INFO[key];
   $("#info-title").textContent = title;
   $("#info-tag").textContent = tag;
   $("#info-text").textContent = text;
-  const fresh = Album.discover(key), line = $("#info-new");
+  const fresh = !peek && Album.discover(key), line = $("#info-new");
   line.hidden = !fresh;
   line.textContent = fresh ? `new in your pond album! ${Album.count()}` : "";
   const card = $("#info");

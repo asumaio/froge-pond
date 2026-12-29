@@ -13,8 +13,10 @@ const Album = (() => {
   try { found = new Set(JSON.parse(localStorage.getItem(KEY) || "[]").filter((k) => keys.includes(k))); }
   catch { /* private mode or a broken value: start again */ }
 
-  const complete = () => found.size === keys.length;
-  const count = () => `${found.size}/${keys.length}`;
+  let pretend = null; // preview panel: a made-up album, never saved
+  const shown = () => pretend || found;
+  const complete = () => shown().size === keys.length;
+  const count = () => `${shown().size}/${keys.length}`;
   const panel = $("#album");
 
   function render() {
@@ -25,7 +27,7 @@ const Album = (() => {
       title.textContent = group;
       for (const [key, hint] of Object.entries(items)) {
         const item = document.createElement("li");
-        if (found.has(key)) {
+        if (shown().has(key)) {
           const open = document.createElement("button");
           open.type = "button";
           open.textContent = INFO[key][0];
@@ -48,9 +50,9 @@ const Album = (() => {
 
   // returns true the first time something is found
   function discover(key) {
-    if (found.has(key) || !keys.includes(key)) return false;
-    found.add(key);
-    try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch { /* private mode */ }
+    if (shown().has(key) || !keys.includes(key)) return false;
+    shown().add(key);
+    if (!pretend) try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch { /* private mode */ }
     render();
     if (complete()) {
       reward();
@@ -58,6 +60,17 @@ const Album = (() => {
       frogRain();
     }
     return true;
+  }
+
+  // "all", "none", or anything else to go back to the real one
+  function preview(mode) {
+    pretend = mode === "all" ? new Set(keys) : mode === "none" ? new Set() : null;
+    if (complete()) reward();
+    else if (HATS.includes(PRIZE)) {
+      HATS.splice(HATS.indexOf(PRIZE), 1);
+      if (hat === PRIZE) hat = null;
+    }
+    render();
   }
 
   const close = () => (panel.hidden = true);
@@ -75,5 +88,5 @@ const Album = (() => {
   if (complete()) reward();
   render();
 
-  return { discover, count };
+  return { discover, count, preview };
 })();

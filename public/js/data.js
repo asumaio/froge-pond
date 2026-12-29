@@ -49,7 +49,7 @@ function applyReal() {
   state.music = force(state.forceMusic, !!m);
   state.song = m ? [m.artist, m.title].filter(Boolean).join(" - ") : "Sample Artist - Sample Song";
   state.weather = state.forceWeather || w?.sky || "clear";
-  state.cold = state.forceWeather ? state.forceWeather === "snow" : !!w && w.temp < 10;
+  state.cold = force(state.forceCold, state.forceWeather ? state.forceWeather === "snow" : !!w && w.temp < 10);
   if (w) state.sun = { rise: w.rise, set: w.set };
   state.uniques = Number(state.forceFlies) || state.real?.uniques || 0;
   $("#weather").textContent = state.forceWeather ? state.forceWeather + " (preview)" : w ? w.temp + "°C, " + w.sky : "weather unavailable";

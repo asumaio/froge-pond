@@ -104,6 +104,7 @@ function swimStep(t) {
   requestAnimationFrame(swimStep);
 }
 function sendDuck() {
+  if (swim) return; // one duck at a time
   if (document.hidden || !fx.checked) return callDuck();
   Object.assign(duck.style, { width: 16 * layout.S + "px", height: DUCK.length * layout.S + "px" });
   duck.hidden = false;

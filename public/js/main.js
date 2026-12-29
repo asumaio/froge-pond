@@ -1,5 +1,5 @@
 // ---------- startup ----------
-if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+if (["localhost", "127.0.0.1"].includes(location.hostname) || new URLSearchParams(location.search).has("preview")) {
   $("#demo").hidden = false;
   $("#demo-online").onchange = (e) => { state.forceOnline = e.target.value; applyReal(); };
   $("#demo-music").onchange = (e) => { state.forceMusic = e.target.value; applyReal(); };
@@ -9,6 +9,16 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
   $("#demo-fish").onchange = (e) => { if (e.target.value) Scene.sendFish(e.target.value, $("#demo-swim").value); e.target.value = ""; };
   $("#demo-boat").onchange = (e) => Scene.setBoat(e.target.value);
   $("#demo-time").onchange = (e) => { state.hour = e.target.value ? Number(e.target.value) : null; };
+  $("#demo-scarf").onchange = (e) => { state.forceCold = e.target.value; applyReal(); };
+  $("#demo-hat").onchange = (e) => { if (e.target.value) hat = e.target.value === "none" ? null : e.target.value; };
+  $("#demo-album").onchange = (e) => Album.preview(e.target.value);
+  for (const [key, [title]] of Object.entries(INFO)) $("#demo-card").add(new Option(title, key));
+  $("#demo-card").onchange = (e) => { if (e.target.value) showInfo(e.target.value, true); e.target.value = ""; };
+  $("#demo-surprise").onchange = (e) => {
+    const surprise = { duck: sendDuck, frogs: frogRain, star: () => Scene.shootingStar(layout.W * .3, layout.hz * .25), game: () => $("#play").click() }[e.target.value];
+    surprise?.();
+    e.target.value = "";
+  };
 }
 
 applyReal();
