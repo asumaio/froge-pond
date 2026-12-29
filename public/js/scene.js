@@ -35,7 +35,9 @@ const Scene = (() => {
     // on a phone the fish keep to the open water below the lamp and the radio, away from the boats
     Fish.lane(box.width < 700 ? Math.round(H * .66) - hz : 18, 14);
     spots = { ...(box.width < 700 ? TALL : WIDE) };
-    const lowest = (H - Math.ceil(92 / S)) / H; // leave room for its label and the hint below
+    const short = innerHeight < 500; // a phone held sideways: no hint below, the HUD takes the top left
+    if (short && box.width >= 700) Object.assign(spots, { lantern: [.34, .66], github: [.63, .86] });
+    const lowest = (H - Math.ceil((short ? 56 : 92) / S)) / H; // leave room for its label and the hint below
     spots.github = [spots.github[0], Math.min(spots.github[1], lowest)];
     return { S, W, H, hz, spots };
   }
@@ -560,7 +562,7 @@ const Scene = (() => {
 
     for (const name of ["hello", "about", "projects", "github"]) {
       const [fx, fy] = spots[name];
-      pad(Math.round(fx * W), Math.round(fy * H) + bob(name, time), W * S < 700 ? 17 : 22, name !== "hello", hover === name, time);
+      pad(Math.round(fx * W), Math.round(fy * H) + bob(name, time), W * S < 700 || S < 3 ? 17 : 22, name !== "hello", hover === name, time);
     }
 
     herSpot = null;

@@ -131,6 +131,12 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
 }
 .hud-buttons { display: flex; gap: 8px; margin-top: 10px; }
 #play, #album-open { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 7px; position: relative; z-index: 3; }
+#kofi {
+  display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 10px; position: absolute; left: 16px; bottom: 14px; z-index: 4; /* its own corner of the pond */
+  color: #3b2415; text-decoration: none; white-space: nowrap; /* light wood, to stand out from the darker buttons */
+  background: #d9a566; border: 3px solid #3b2415; box-shadow: inset 0 0 0 2px #f3cd92, 3px 3px 0 #0006;
+}
+#kofi:hover, #kofi:focus-visible { background: #ffe08a; }
 #info-new { font-weight: bold; color: #2f6b3a; opacity: 1; }
 #info-new[hidden] { display: none; }
 #album {
@@ -177,6 +183,12 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
 }
 #game-end p { margin-bottom: 10px; }
 
+/* narrow screens: just the cup, above the hint */
+@media (max-width: 700px) {
+  #kofi { left: 8px; bottom: 40px; padding: 0 7px; }
+  #kofi span { display: none; }
+}
+
 /* phones held sideways: fit the whole pond on screen */
 @media (max-height: 500px) {
   body { font-size: 15px; }
@@ -188,7 +200,9 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
   .hint { display: none; }
   .hud-buttons { margin-top: 4px; }
   #play, #album-open { height: 34px; padding: 0 5px; }
-  .hud-buttons svg { width: 22px; height: 22px; }
+  #kofi { height: 34px; padding: 0 6px; left: 8px; bottom: 8px; }
+  #kofi span { display: none; }
+  .hud-buttons svg, #kofi svg { width: 22px; height: 22px; }
   #countdown { font-size: 48px; }
 }
 
