@@ -17,6 +17,10 @@ function tick() {
   state.party = state.forceParty ?? month === "6";
   $("#party").hidden = !state.party;
   $("#pond").classList.toggle("party", state.party);
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(now).split("-").map(Number);
+  state.event = state.forceEvent ? (Events.LIST[state.forceEvent] ? state.forceEvent : null) : Events.on(...day);
+  $("#event").hidden = !state.event;
+  $("#event").textContent = state.event ? Events.LIST[state.event].name : "";
   const diff = (offset(now, Intl.DateTimeFormat().resolvedOptions().timeZone) - offset(now, TZ)) / 60;
   $("#tz").textContent = diff === 0 ? "same time as you"
     : `you're ${Math.abs(diff)}h ${diff > 0 ? "ahead" : "behind"}`;

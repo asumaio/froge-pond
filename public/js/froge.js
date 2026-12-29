@@ -1,6 +1,6 @@
 // Froge in pixel art, drawn on a 40x40 grid.
 function drawFroge(canvas, s) {
-  const g = canvas.getContext("2d");
+  let g = canvas.getContext("2d");
   const N = 40;
   g.clearRect(0, 0, N, N);
 
@@ -53,7 +53,9 @@ function drawFroge(canvas, s) {
   rect(10, 24, 3, 1, "#f07fb4"); rect(27, 24, 3, 1, "#f07fb4");
 
   // a soft shadow cast on Froge's body
+  let onLayer = false; // the day's hat and prop are painted apart and get their own shadow and light
   const cast = (x, y, w) => {
+    if (onLayer) return;
     for (let i = x; i < x + w; i++) if (inside(i, y)) rect(i, y, 1, 1, "#05210f66");
   };
 
@@ -136,6 +138,115 @@ function drawFroge(canvas, s) {
     cast(14, 13 + y, 12);
   }
 
+  const main = g, layer = Object.assign(document.createElement("canvas"), { width: N, height: N });
+  g = layer.getContext("2d");
+  onLayer = true;
+
+  if (s.hat === "santa") {
+    const y = b;
+    rect(11, 4 + y, 18, 8, OUT); rect(10, 10 + y, 20, 5, OUT); rect(27, 6 + y, 8, 8, OUT);
+    rect(16, 3 + y, 9, 2, "#e5484d"); rect(13, 5 + y, 15, 6, "#e5484d"); rect(13, 6 + y, 3, 5, "#ff7d81"); rect(23, 5 + y, 5, 6, "#b02f3a");
+    rect(28, 7 + y, 3, 3, "#e5484d"); rect(30, 9 + y, 3, 3, "#b02f3a"); // the drooping tip
+    rect(31, 11 + y, 3, 3, "#ffffff"); rect(33, 12 + y, 1, 2, "#c9c9d6");
+    rect(11, 11 + y, 18, 3, "#ffffff"); rect(11, 13 + y, 18, 1, "#c9c9d6"); rect(24, 11 + y, 5, 3, "#dfe3ee");
+    cast(11, 14 + y, 18); cast(12, 15 + y, 16);
+  }
+
+  if (s.hat === "party") {
+    const y = b;
+    for (let i = 0; i < 11; i++) {
+      const w = 2 + Math.floor(i * .9), x = 20 - (w >> 1);
+      rect(x - 1, i + y, w + 2, 2, OUT);
+    }
+    for (let i = 0; i < 11; i++) { // stripes go on after the whole outline
+      const w = 2 + Math.floor(i * .9), x = 20 - (w >> 1);
+      rect(x, 1 + i + y, w, 1, i % 4 < 2 ? "#6be0ff" : "#ff5fa2");
+      rect(x, 1 + i + y, 1, 1, "#ffffffaa"); rect(x + w - Math.ceil(w * .35), 1 + i + y, Math.ceil(w * .35), 1, "#00000040");
+    }
+    rect(18, y, 4, 2, OUT); rect(19, y, 2, 2, "#ffd35c"); rect(19, y, 1, 1, "#fffbe0"); // pompom
+    rect(14, 12 + y, 12, 1, "#ffd35c"); rect(22, 12 + y, 4, 1, "#c8922a");
+    cast(14, 13 + y, 12); cast(15, 14 + y, 10);
+  }
+
+  if (s.hat === "witch") {
+    const y = b;
+    for (let i = 0; i < 9; i++) {
+      const w = 2 + i, x = 19 - (w >> 1) + (i < 3 ? 3 - i : 0); // the tip bends over
+      rect(x - 1, i + y, w + 2, 3, OUT);
+    }
+    for (let i = 0; i < 9; i++) {
+      const w = 2 + i, x = 19 - (w >> 1) + (i < 3 ? 3 - i : 0);
+      rect(x, 1 + i + y, w, 1, "#2c2440"); rect(x, 1 + i + y, 1, 1, "#6a5a92");
+    }
+    rect(7, 10 + y, 26, 4, OUT); rect(14, 9 + y, 12, 2, "#f07f1e"); rect(14, 9 + y, 4, 1, "#ffb04a"); rect(18, 9 + y, 3, 2, "#ffd35c"); rect(19, 9 + y, 1, 2, "#8a5a10");
+    rect(8, 11 + y, 24, 2, "#2c2440"); rect(8, 11 + y, 9, 1, "#6a5a92"); rect(8, 12 + y, 24, 1, "#17122a");
+    cast(9, 14 + y, 22); cast(12, 15 + y, 16);
+  }
+
+  if (s.hat === "jester") {
+    const y = b;
+    rect(11, 8 + y, 18, 6, OUT);
+    for (const [x, top, color, dark] of [[9, 7, "#ff5d73", "#b02f3a"], [18, 2, "#ffd35c", "#c8922a"], [27, 7, "#6be0ff", "#2f9fc4"]]) {
+      rect(x, top - 1 + y, 6, 13 - top, OUT); rect(x + 1, top + y, 4, 11 - top, color); rect(x + 4, top + y, 1, 11 - top, dark); rect(x + 1, top + y, 1, 2, "#ffffffaa");
+      rect(x + 1, top - 2 + y, 3, 3, OUT); rect(x + 2, top - 2 + y, 2, 2, "#ffe08a"); // bell
+    }
+    for (let x = 12; x < 28; x++) rect(x, 10 + y, 1, 3, ["#8dff8a", "#d99bff"][(x >> 2) % 2]);
+    rect(12, 12 + y, 16, 1, "#00000045");
+    cast(12, 14 + y, 16);
+  }
+
+  if (s.hat === "bunny") {
+    const y = b;
+    for (const x of [11, 24]) {
+      rect(x, y, 6, 13, OUT); rect(x + 1, 1 + y, 4, 11, "#f4f6fb"); rect(x + 2, 3 + y, 2, 7, "#ffb3d1"); rect(x + 4, 2 + y, 1, 10, "#c3c9da"); rect(x + 1, 1 + y, 1, 4, "#ffffff");
+    }
+    rect(12, 11 + y, 16, 2, "#ffffff"); rect(12, 12 + y, 16, 1, "#c3c9da");
+    cast(12, 13 + y, 16);
+  }
+
+  if (s.hat === "flowers") { // a crown of maias
+    const y = b;
+    rect(11, 11 + y, 18, 2, "#2f7a3a"); rect(11, 12 + y, 18, 1, "#1f5a2a");
+    for (const [x, dy] of [[11, 1], [15, 0], [19, -1], [23, 0], [27, 1]]) {
+      rect(x - 1, 9 + dy + y, 4, 3, "#ffd91a"); rect(x, 8 + dy + y, 2, 5, "#ffd91a"); rect(x, 10 + dy + y, 2, 1, "#f07f1e"); rect(x - 1, 9 + dy + y, 1, 1, "#fff6a0"); rect(x + 2, 11 + dy + y, 1, 1, "#c8920a");
+    }
+    cast(11, 13 + y, 18);
+  }
+
+  if (s.prop === "blower") { // party blower, rolled up or blown out
+    const y = b, len = s.blow ? 13 : 4;
+    rect(19, 23 + y, 3, 3, OUT); rect(20, 24 + y, 2, 2, "#ffd35c");
+    rect(21, 24 + y, len + 1, 4, OUT);
+    for (let i = 0; i < len; i++) rect(22 + i, 25 + y, 1, 2, i % 4 < 2 ? "#ff5fa2" : "#6be0ff");
+    rect(22, 25 + y, len, 1, "#ffffff66");
+    if (s.blow) { rect(34, 22 + y, 4, 4, OUT); rect(35, 23 + y, 2, 2, "#ff5fa2"); for (const [x, dy] of [[38, 21], [39, 26], [37, 29]]) rect(x, dy + y, 1, 1, "#ffd35c"); }
+    cast(21, 28 + y, len);
+  }
+
+  const side = s.hammer ? 31 : 2; // whatever he holds goes on the free side
+  if (s.prop === "carnation") {
+    rect(side + 2, 24, 3, 12, OUT); rect(side + 3, 24, 1, 11, "#2f7a3a"); rect(side + 4, 30, 2, 1, "#4f9a5c");
+    rect(side, 18, 7, 7, OUT); rect(side + 1, 19, 5, 5, "#e0243a"); rect(side + 1, 19, 2, 1, "#ff6b7a"); rect(side + 4, 22, 2, 2, "#8f1222"); rect(side + 3, 20, 1, 2, "#8f1222");
+    cast(side, 36, 7);
+  }
+  if (s.prop === "flag") {
+    const x = s.hammer ? 29 : 1;
+    rect(x, 16, 3, 20, OUT); rect(x + 1, 17, 1, 18, "#c9c9d6");
+    rect(x + 1, 15, 10, 9, OUT); rect(x + 2, 16, 3, 7, "#1f7a3a"); rect(x + 5, 16, 5, 7, "#d8232a"); rect(x + 4, 18, 3, 3, "#ffd35c"); rect(x + 5, 19, 1, 1, "#ffffff");
+    rect(x + 8, 16, 2, 7, "#00000040"); rect(x + 2, 16, 8, 1, "#ffffff44");
+    cast(x, 36, 8);
+  }
+  if (s.prop === "candle") {
+    rect(side + 1, 25, 5, 11, OUT); rect(side + 2, 26, 3, 9, "#f4ead2"); rect(side + 4, 26, 1, 9, "#c3b58f");
+    rect(side + 2, 19, 3, 7, OUT); rect(side + 3, 21, 1, 4, "#ffb02e"); rect(side + 3, 23, 1, 2, "#fff6c4");
+    rect(side, 20, 7, 5, "#ffb02e26");
+    cast(side, 36, 7);
+  }
+
+  g = main;
+  onLayer = false;
+  wear(g, layer);
+
   if (s.hat === "captain") { // the prize for filling the pond album
     const y = b;
     rect(12, 3 + y, 16, 7, OUT); rect(11, 9 + y, 18, 5, OUT);
@@ -175,6 +286,8 @@ function drawFroge(canvas, s) {
     rect(19, 15 + b, 2, 1, "#45455c");
   }
 
+  if (s.girl) dressAsSweetheart(g, s, b);
+
   if (s.asleep) {
     const up = s.breath ? 0 : 1; // the "z"s bob up and down
     for (const [x, y, w] of [[33, 6 + up, 5], [28, 2 - up, 3]]) {
@@ -182,4 +295,53 @@ function drawFroge(canvas, s) {
       for (let i = 1; i < w - 1; i++) rect(x + w - 1 - i, y + i, 1, 1, "#9fd8ff");
     }
   }
+}
+
+// Puts a hat or something held onto Froge: first the shadow it throws on him, then the thing
+// itself, lit from the left and darker to the right.
+function wear(g, layer) {
+  const { width: w, height: h } = layer;
+  const shadow = Object.assign(document.createElement("canvas"), { width: w, height: h }), a = shadow.getContext("2d");
+  a.drawImage(layer, 1, 2);
+  a.globalCompositeOperation = "source-in";
+  a.fillStyle = "#031a0a";
+  a.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = "source-atop"; // only where Froge is
+  g.globalAlpha = .45;
+  g.drawImage(shadow, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "source-over";
+
+  const l = layer.getContext("2d"), pixels = l.getImageData(0, 0, w, h).data;
+  const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && pixels[(y * w + x) * 4 + 3] > 0;
+  const bright = (x, y) => pixels[(y * w + x) * 4] + pixels[(y * w + x) * 4 + 1] + pixels[(y * w + x) * 4 + 2] > 110; // not the outline
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (!solid(x, y) || !bright(x, y)) continue;
+      const at = (dx, dy) => solid(x + dx, y + dy) && bright(x + dx, y + dy);
+      const tone = !at(1, 0) || !at(0, 1) ? "#12062066" : !at(2, 0) ? "#12062033" : !at(-1, 0) || !at(0, -1) ? "#ffffff55" : null;
+      if (tone) { l.fillStyle = tone; l.fillRect(x, y, 1, 1); }
+    }
+  g.drawImage(layer, 0, 0);
+}
+
+// Froge's sweetheart for Valentine's Day: the same frog in pink, with lashes and a bow.
+function dressAsSweetheart(g, s, b) {
+  const pink = {
+    "0b2e17": "#571238", "5fd35f": "#ff8fc6", "3aa84b": "#d65c9c", "93ec80": "#ffc0e0", "47bb50": "#ea74b2",
+    "b7dd7c": "#efc0d8", "d8f7a0": "#ffe0ef", "eeffc8": "#fff4fa", "ff9ecb": "#f0528a", "f07fb4": "#cf3a72",
+  };
+  const image = g.getImageData(0, 0, 40, 40), d = image.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const to = pink[[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, "0")).join("")];
+    if (to) [d[i], d[i + 1], d[i + 2]] = [1, 3, 5].map((k) => parseInt(to.slice(k, k + 2), 16));
+  }
+  g.putImageData(image, 0, 0);
+  const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  if (!s.blink) for (const [x, dir] of [[9, -1], [30, 1]]) { rect(x, 13 + b, 2, 1, "#571238"); rect(x + dir, 12 + b, 1, 1, "#571238"); } // lashes
+  // the bow: two pinched loops and a knot, o outline, h light, r red, s shade
+  const bow = [".ooo.....ooo.", "ohhro...orrso", "ohrrrooorrrso", "orrsrohorsrso", "orrrrooorrrso", "orsso...osssо", ".ooo.....ooo."];
+  const tone = { o: "#571238", h: "#ff8d98", r: "#e5484d", s: "#a8283a" };
+  bow.forEach((row, y) => [...row].forEach((ch, x) => rect(24 + x, 6 + b + y, 1, 1, tone[ch] || (ch === "." ? "transparent" : tone.o))));
 }

@@ -43,6 +43,7 @@
       <p id="tz"></p>
       <p id="weather"></p>
       <p id="party" hidden>São João is on!</p>
+      <p id="event" hidden></p>
       <p id="newyear" hidden></p>
     </div>
 
@@ -120,17 +121,12 @@
       <option value="">real</option><option value="7.5">dawn</option><option value="13">day</option><option value="17.5">sunset</option><option value="23">night</option>
     </select></label>
     <label>fireflies <select id="demo-flies"><option value="">real</option><option value="60">60</option></select></label>
-    <label>new year <select id="demo-newyear">
-      <option value="">by date</option><option value="12">12 s to go</option><option value="90000">1 day to go</option><option value="-1">fireworks</option>
-    </select></label>
-    <label>São João <select id="demo-party">
-      <option value="">by date (June)</option><option value="1">on</option><option value="0">off</option>
-    </select></label>
+    <label>event <select id="demo-event"><option value="">by date</option><option value="none">none</option><option value="saojoao">São João</option><option value="countdown">Ano Novo: 12 s to go</option><option value="newyear">Ano Novo: fireworks</option></select></label>
     <label>fish <select id="demo-fish"><option value="">send one...</option><option value="salmonete">salmonete</option><option value="sardinha">sardinhas</option><option value="truta">truta</option><option value="savel">sável</option><option value="dourada">dourada</option><option value="lampreia">lampreia</option></select></label>
     <label>fish scene <select id="demo-swim"><option value="">random</option><option value="jump">jump</option><option value="cruise">surface</option><option value="deep">underwater</option></select></label>
     <label>boat <select id="demo-boat"><option value="">take turns</option><option value="rabelo">rabelo</option><option value="moliceiro">moliceiro</option><option value="traineira">traineira</option><option value="caravela">caravela</option><option value="xavega">xávega</option></select></label>
     <label>hat <select id="demo-hat">
-      <option value="">pick one...</option><option value="none">no hat</option><option value="crown">crown</option><option value="wizard">wizard</option><option value="shades">shades</option><option value="captain">captain</option>
+      <option value="">pick one...</option><option value="none">no hat</option><option value="crown">crown</option><option value="wizard">wizard</option><option value="shades">shades</option><option value="captain">captain</option><option value="santa">santa</option><option value="party">party</option><option value="witch">witch</option><option value="jester">jester</option><option value="bunny">bunny</option><option value="flowers">flowers</option>
     </select></label>
     <label>scarf <select id="demo-scarf"><option value="">real</option><option value="1">on</option><option value="0">off</option></select></label>
     <label>pond album <select id="demo-album"><option value="">mine</option><option value="none">empty</option><option value="all">complete</option></select></label>
@@ -142,6 +138,7 @@
   <script src="js/config.js"></script>
   <script src="js/froge.js"></script>
   <script src="js/party.js"></script>
+  <script src="js/events.js"></script>
   <script src="js/fleet.js"></script>
   <script src="js/fish.js"></script>
   <script src="js/scene.js"></script>

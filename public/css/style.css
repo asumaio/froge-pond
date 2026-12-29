@@ -190,5 +190,5 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
 #pond.party, #pond.party #scene, #pond.party #froge, #pond.party .thing {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd35c' d='M14 12h4v18h-4z'/%3E%3Cpath fill='%23ff5d73' d='M4 2h24v12H4z'/%3E%3Cpath fill='%236be0ff' d='M4 2h5v12H4zM23 2h5v12h-5z'/%3E%3C/svg%3E") 6 8, pointer;
 }
-#party { color: #ffe08a; }
-#party[hidden] { display: none; }
+#party, #event { color: #ffe08a; }
+#party[hidden], #event[hidden] { display: none; }

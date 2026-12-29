@@ -31,6 +31,8 @@ function caughtFish({ name, x, y }) {
 // tapping a fish, a boat, a monument, the water or the sky
 $("#scene").addEventListener("pointerdown", (e) => {
   if (!layout) return;
+  const her = toScene(e);
+  if (Scene.tapSweetheart(her.x, her.y)) return say("she said ribbit!", 2500);
   const p = toScene(e), caught = Scene.pokeFish(p.x, p.y), thing = caught ? caught.name : Scene.pick(p.x, p.y);
   if (thing) showInfo(thing);
   else hideInfo();

@@ -33,6 +33,7 @@ function say(text, ms = 2200) {
 const speech = (t) =>
   t < lineUntil ? line : state.happy ? "♥ ribbit ♥" : !state.online && !state.fireworks ? "zzz..."
     : state.fireworks ? "happy new year!"
+    : state.event ? Events.LIST[state.event].greet
     : state.party ? "happy São João!"
     : state.weather === "clear" && isDay() ? "what a nice day."
     : state.cold ? "brr. scarf time." : SAYS[state.weather];
@@ -127,8 +128,11 @@ function drawFrog(t, air) {
   // looks at the mouse, or at the lily pad it is hovering
   const target = hover ? padPos(hover, t) : pointer;
   const look = (d) => (Math.abs(d) < 8 ? 0 : Math.sign(d));
+  const outfit = Events.LIST[state.event] || {};
   const s = {
-    hat,
+    hat: outfit.hat && (!hat || hat === "captain") ? outfit.hat : hat, // the day's hat, unless the duck gave him another
+    prop: outfit.prop,
+    blow: outfit.prop === "blower" && fx.checked && Math.floor(t / 800) % 3 === 0,
     asleep: !state.online && !state.happy && !state.fireworks,
     happy: state.happy,
     blink: t > blinkAt,

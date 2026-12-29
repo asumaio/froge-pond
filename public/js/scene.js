@@ -248,6 +248,7 @@ const Scene = (() => {
 
     // colourful Ribeira houses
     const walls = ["#e0a43c", "#c9534a", "#4f84b5", "#e8d9b5", "#b86b9a", "#5f9e8a"];
+    const houses = [];
     for (let x = 0, i = 0; x < W * .5; i++) {
       const w = 6 + Math.floor(rand(i) * 6), h = 9 + Math.floor(rand(i + 40) * 16);
       rect(g, x, hz - h, w, h, walls[i % walls.length]);
@@ -264,9 +265,12 @@ const Scene = (() => {
           rect(g, wx, wy, 2, 1, on ? "#fff3b0" : "#00000030"); rect(g, wx, wy + 2, 2, 1, "#ffffff20");
         }
       rect(g, x + (w >> 1) - 1, hz - 3, 2, 3, "#2a1c10aa");
+      houses.push({ x, w, h });
       x += w;
     }
     rect(g, 0, hz - 1, W, 1, near);
+    Events.land(g, state.event, { W, hz, t, night, houses, deck: up, bridge: [Math.round(x0), Math.round(x1)],
+      spires: [[Math.round(tx), Math.round(base - th - 13)], [seX - 7, seBase - 23], [seX + 7, seBase - 23], [px, seBase - 22]] });
     const area = (key, x, y, w, h) => ({ key, x, y, w, h });
     const onDeck = Math.min(east, Math.max(west, metro + TRAIN / 2));
     places = [ // the first match wins, so the small things come first
@@ -464,6 +468,25 @@ const Scene = (() => {
     }
   }
 
+  // on Valentine's Day a pink frog waits on a lily pad of her own, near Froge
+  const her = Object.assign(document.createElement("canvas"), { width: 40, height: 40 });
+  let herLook = "", herSpot = null;
+  function sweetheart(time) {
+    const narrow = W * S < 700;
+    const x = Math.round(W * (narrow ? .78 : .63)), y = Math.round(H * (narrow ? .715 : .75)) + Math.round(Math.sin(time / 700 + 2));
+    const blink = time % 3800 > 3650, breath = Math.floor(time / 800) % 2 === 1;
+    if (herLook !== `${blink} ${breath}`) {
+      herLook = `${blink} ${breath}`;
+      drawFroge(her, { girl: true, blink, breath, lookX: -1, lookY: 0 });
+    }
+    herSpot = { x, y };
+    pad(x, y, 15, true, false, time);
+    mirror(time, y + 2, 28, (c) => c.drawImage(her, x - 20, y - 36), 1, 36);
+    oval(ctx, x + 2, y + 1, 13, 3, "#00000055");
+    ctx.drawImage(her, x - 20, y - 36);
+    if (time && Math.random() < .025) api.heart(x - 8 - Math.random() * 10, y - 28);
+  }
+
   function draw(t, state, hour, moving, pointer, hover) {
     const time = moving ? t : 0;
     const p = drawLand(time, state, hour);
@@ -488,6 +511,8 @@ const Scene = (() => {
     ctx.fillRect(0, hz, W, H - hz);
     for (let i = 0; i < 40; i++)
       rect(ctx, (rand(i + 3) * W + time / 200) % W, hz + 3 + rand(i + 77) * (H - hz), 3 + rand(i) * 5, 1, "#ffffff18");
+
+    Events.water(ctx, state.event, { W, H, hz, t: time });
 
     // where everything floating is, this frame
     const boat = boatAt(time);
@@ -537,6 +562,9 @@ const Scene = (() => {
       pad(Math.round(fx * W), Math.round(fy * H) + bob(name, time), 17, name !== "hello", hover === name, time);
     }
 
+    herSpot = null;
+    if (state.event === "valentine") sweetheart(time);
+
     Fish.draw(t, moving, { ctx, W, hz, dark, oval, mirror, splash, nearestFly: (x, y, range, now) => api.nearestFly(x, y, range, state.uniques, now) });
 
     // drawn before the lantern, radio and reeds, so the duck swims behind them
@@ -556,7 +584,9 @@ const Scene = (() => {
 
     if (state.party) Party.bunting(ctx, W, H, time, moving);
 
+    Events.corners(ctx, state.event, { W, H, t: moving ? t : 3000 });
     reeds(time, pointer);
+    Events.front(ctx, state.event, { W, H, t: time });
 
     // one firefly per unique visitor (up to 60); they flee from the mouse
     for (let i = 0; i < Math.min(60, state.uniques); i++) {
@@ -624,6 +654,11 @@ const Scene = (() => {
   }
 
   const api = {
+    tapSweetheart(x, y) {
+      if (!herSpot || Math.abs(x - herSpot.x) > 16 || y < herSpot.y - 32 || y > herSpot.y + 4) return false;
+      for (let i = 0; i < 4; i++) api.heart(herSpot.x + (i - 1.5) * 7, herSpot.y - 30);
+      return true;
+    },
     resize, draw, drawEffects, bob, splash,
     setDuck: (d) => (duck = d),
     setFroge: (f) => (froge = f),
