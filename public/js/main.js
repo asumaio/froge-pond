@@ -6,6 +6,8 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
   $("#demo-weather").onchange = (e) => { state.forceWeather = e.target.value; applyReal(); };
   $("#demo-flies").onchange = (e) => { state.forceFlies = e.target.value; applyReal(); };
   $("#demo-party").onchange = (e) => { state.forceParty = e.target.value ? e.target.value === "1" : null; tick(); };
+  $("#demo-fish").onchange = (e) => { if (e.target.value) Scene.sendFish(e.target.value, $("#demo-swim").value); e.target.value = ""; };
+  $("#demo-boat").onchange = (e) => Scene.setBoat(e.target.value);
   $("#demo-time").onchange = (e) => { state.hour = e.target.value ? Number(e.target.value) : null; };
 }
 

@@ -10,12 +10,37 @@ for (const a of document.querySelectorAll(".pad")) {
   for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => (hover = a.dataset.pad));
   for (const off of ["pointerleave", "blur"]) a.addEventListener(off, () => (hover = null));
 }
-// tapping the water or the sky
+// what happens when you catch a fish
+const FISH_SAYS = {
+  salmonete: "a salmonete! grilled? never. he's a friend.",
+  sardinha: "sardinhas! smells like São João.",
+  truta: "give that firefly back, truta!",
+  savel: "sável! up the Douro he goes.",
+  dourada: "a dourada! quick, make a wish.",
+  lampreia: "lampreia... way too many teeth for me.",
+};
+function caughtFish({ name, x, y }) {
+  say(FISH_SAYS[name], 3000);
+  Scene.splash(x, y + 4, 8);
+  const stars = (n) => { for (let i = 0; i < n; i++) setTimeout(() => Party.bonk(x + (Math.random() - .5) * 60, y - Math.random() * 30), i * 140); };
+  if (name === "sardinha") stars(7); // the party starts early
+  if (name === "truta") for (let i = 0; i < 3; i++) Scene.heart(x + (i - 1) * 8, y);
+  if (name === "dourada") { Scene.shootingStar(x - 30, layout.hz * .25); stars(3); }
+}
+// tapping a fish, a boat, a monument, the water or the sky
 $("#scene").addEventListener("pointerdown", (e) => {
-  const p = toScene(e);
-  if (p.y > layout.hz) Scene.splash(p.x, p.y, 10);
+  const p = toScene(e), caught = Scene.pokeFish(p.x, p.y), thing = caught ? caught.name : Scene.pick(p.x, p.y);
+  if (thing) showInfo(thing);
+  else hideInfo();
+  if (caught) caughtFish(caught);
+  else if (p.y > layout.hz) Scene.splash(p.x, p.y, 10);
+  else if (thing) return;
   else if (state.party || state.fireworks) Party.launch(p.x, p.y, -500); // bursts right where you tapped
   else Scene.shootingStar(p.x, p.y);
+});
+$("#scene").addEventListener("pointermove", (e) => {
+  const p = toScene(e);
+  $("#scene").style.cursor = Scene.pick(p.x, p.y) ? "pointer" : "";
 });
 // in June, every tap is a hammer bonk
 $("#pond").addEventListener("pointerdown", (e) => {

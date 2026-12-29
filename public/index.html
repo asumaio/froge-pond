@@ -72,6 +72,13 @@
       </div>
     </div>
 
+    <aside id="info" role="status" hidden>
+      <button type="button" class="close" id="info-close" aria-label="Close">x</button>
+      <h2 id="info-title"></h2>
+      <small id="info-tag"></small>
+      <p id="info-text"></p>
+    </aside>
+
     <article id="note" role="dialog" aria-modal="false" hidden>
       <a class="close" href="#" aria-label="Close">x</a>
       <section data-page="hello">
@@ -110,16 +117,22 @@
     <label>São João <select id="demo-party">
       <option value="">by date (June)</option><option value="1">on</option><option value="0">off</option>
     </select></label>
+    <label>fish <select id="demo-fish"><option value="">send one...</option><option value="salmonete">salmonete</option><option value="sardinha">sardinhas</option><option value="truta">truta</option><option value="savel">sável</option><option value="dourada">dourada</option><option value="lampreia">lampreia</option></select></label>
+    <label>fish scene <select id="demo-swim"><option value="">random</option><option value="jump">jump</option><option value="cruise">surface</option><option value="deep">underwater</option></select></label>
+    <label>boat <select id="demo-boat"><option value="">take turns</option><option value="rabelo">rabelo</option><option value="moliceiro">moliceiro</option><option value="traineira">traineira</option><option value="caravela">caravela</option><option value="xavega">xávega</option></select></label>
     <label><input type="checkbox" id="fx" checked> animations</label>
   </details>
 
   <script src="js/config.js"></script>
   <script src="js/froge.js"></script>
   <script src="js/party.js"></script>
+  <script src="js/fleet.js"></script>
+  <script src="js/fish.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/state.js"></script>
   <script src="js/content.js"></script>
   <script src="js/frog.js"></script>
+  <script src="js/info.js"></script>
   <script src="js/interactions.js"></script>
   <script src="js/data.js"></script>
   <script src="js/newyear.js"></script>

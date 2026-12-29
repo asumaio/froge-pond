@@ -7,11 +7,12 @@ const Scene = (() => {
   const land = document.createElement("canvas"); // sky and city, later mirrored on the water
   const g = land.getContext("2d");
   let W, H, S, hz, spots;
-  let ripples = [], drops = [], hearts = [], notes = [], shooting = null, fish = null;
+  let ripples = [], drops = [], hearts = [], notes = [], shooting = null;
   const flies = Array.from({ length: 60 }, () => ({ px: 0, py: 0, x: 0, y: 0, gone: 0 }));
   let flicker = 0;
   let duck = null; // { img, x, y } while it swims by
-  let nextFish = 0; // when the fish may jump again
+  let forcedBoat = ""; // picked in the preview panel
+  let places = [], sailing = null; // what can be tapped, noted while drawing
   let froge = null; // { img, x, y, ground }
   const obj = document.createElement("canvas"); // one floating thing at a time, to mirror it
   const oc = obj.getContext("2d");
@@ -222,8 +223,8 @@ const Scene = (() => {
 
     const inside = night ? "#07081a" : "#22313f";
     for (const x of [west - 6, east]) { // an arch with a light stone rim
-      rect(g, x + 1, up - 7, 4, 1, "#ffffff38"); rect(g, x, up - 6, 6, 8, "#ffffff38");
-      rect(g, x + 1, up - 6, 4, 8, inside); rect(g, x + 2, up - 7, 2, 1, inside);
+      rect(g, x + 1, up - 10, 4, 1, "#ffffff38"); rect(g, x, up - 9, 6, 11, "#ffffff38");
+      rect(g, x + 1, up - 8, 4, 10, inside); rect(g, x + 2, up - 9, 2, 1, inside);
     }
 
     // the track carries on into the dark
@@ -231,18 +232,16 @@ const Scene = (() => {
       rect(g, x, up, 5, 2, iron); rect(g, x, up, 5, 1, "#ffffff70");
     }
 
-    // yellow metro: drawn after the mouths so it comes out of their dark inside
-    const metro = west - 30 + (t / 45) % (east - west + W * .6);
+    // the metro: drawn after the mouths so it comes out of their dark inside
+    const metro = Math.round(west - TRAIN - 8 + (t / 45) % (east - west + TRAIN + W * .6));
     g.save();
-    g.beginPath(); g.rect(west - 5, up - 6, east - west + 10, 7); g.clip();
-    rect(g, metro, up - 4, 22, 4, "#f2c230"); rect(g, metro, up - 4, 22, 1, "#ffe27a"); rect(g, metro + 10, up - 4, 1, 4, "#8a6d1c");
-    rect(g, metro, up - 1, 22, 1, "#b88a1c"); rect(g, metro + 21, up - 3, 1, 3, "#b88a1c");
-    for (let k = 2; k < 21; k += 4) rect(g, metro + k, up - 3, 2, 2, night ? "#fff6c4" : "#3a4a5a");
+    g.beginPath(); g.rect(west - 5, up - 10, east - west + 10, 11); g.clip();
+    train(g, metro, up, night);
     g.restore();
     // shadow inside the tunnel: darker the deeper it goes
     ["f0", "b8", "78", "38"].forEach((alpha, k) => {
-      rect(g, west - 5 + k, up - 6, 1, 8, inside + alpha);
-      rect(g, east + 4 - k, up - 6, 1, 8, inside + alpha);
+      rect(g, west - 5 + k, up - 9, 1, 11, inside + alpha);
+      rect(g, east + 4 - k, up - 9, 1, 11, inside + alpha);
     });
 
     // colourful Ribeira houses
@@ -266,33 +265,67 @@ const Scene = (() => {
       x += w;
     }
     rect(g, 0, hz - 1, W, 1, near);
+    const area = (key, x, y, w, h) => ({ key, x, y, w, h });
+    const onDeck = Math.min(east, Math.max(west, metro + TRAIN / 2));
+    places = [ // the first match wins, so the small things come first
+      area("clerigos", tx - 7, base - th - 14, 15, th - 6),
+      area("metro", onDeck - TRAIN / 2, up - 9, TRAIN, 11),
+      area("se", seX - 11, seBase - 23, 23, 24),
+      area("pilar", px - 9, seBase - 22, 19, 23),
+      area("ribeira", 0, hz - 26, W * .5, 26),
+      area("ponte", W * .46, up - 3, W * .46, hz - up + 3),
+    ];
     return p;
   }
 
-  // position of the rabelo boat
-  const boatAt = (t) => ({ x: (t / 130 + W * .35) % (W + 60) - 30, y: hz + 9 + Math.round(Math.sin(t / 500)) });
-
-  // light comes from the upper left: highlights on top and left, shadows below and right
-  function rabelo(c, { x, y }, dark) {
-    // hull: gunwale, planks and keel
-    rect(c, x - 14, y, 30, 1, "#8d5f3a"); rect(c, x - 14, y + 1, 30, 1, "#5a3821"); rect(c, x - 14, y + 2, 30, 1, "#3b2415");
-    rect(c, x - 11, y + 3, 24, 1, "#24150b");
-    for (let i = -10; i < 14; i += 6) rect(c, x + i, y + 1, 1, 2, "#24150b");
-    rect(c, x - 16, y - 3, 3, 4, "#4a2e1a"); rect(c, x - 16, y - 3, 1, 4, "#8d5f3a");
-    rect(c, x + 15, y - 5, 2, 6, "#3b2415"); rect(c, x + 15, y - 5, 1, 6, "#7a4f2c");
-    // port wine barrels
-    for (const d of [-9, -3, 7]) {
-      rect(c, x + d, y - 3, 5, 3, "#8d5f3a"); rect(c, x + d, y - 3, 2, 3, "#b07c4e"); rect(c, x + d + 4, y - 3, 1, 3, "#5a3821");
-      rect(c, x + d + 1, y - 3, 1, 3, "#3b2415"); rect(c, x + d, y - 3, 5, 1, "#ffffff22");
+  // Metro do Porto: two coupled trams, silver with a dark window band and yellow lines.
+  // `y` is the top of the deck they run on.
+  const TRAM = 26, TRAIN = TRAM * 2 + 1; // one unit, and the pair with its coupling
+  function tram(c, x, y, night) {
+    for (let i = 0; i < TRAM; i++) {
+      const X = x + i, end = Math.min(i, TRAM - 1 - i); // how far from the nearest nose
+      if (i === 8 || i === 17) { // bellows between the sections
+        rect(c, X, y - 5, 1, 4, "#2a2e37"); rect(c, X, y - 5, 1, 1, "#4a4f5c");
+        continue;
+      }
+      if (end === 0) { // rounded nose
+        rect(c, X, y - 4, 1, 3, "#c3c7d0"); rect(c, X, y - 4, 1, 2, night ? "#56688a" : "#2c3d52");
+        rect(c, X, y - 2, 1, 1, "#fff6c4");
+        continue;
+      }
+      if (end > 2) { rect(c, X, y - 6, 1, 1, "#777d8a"); if (i % 7 < 3) rect(c, X, y - 7, 1, 1, "#474c57"); } // roof boxes
+      rect(c, X, y - 5, 1, 1, end === 1 ? "#d5d8df" : "#f2c230");
+      const pillar = i % 4 === 0 && end > 2;
+      const glass = end < 3 ? (night ? "#56688a" : "#2c3d52") : night ? "#ffd977" : "#1d2430";
+      rect(c, X, y - 4, 1, 2, pillar ? "#3a404d" : glass);
+      if (!pillar && i % 4 === 1) rect(c, X, y - 4, 1, 1, night ? "#fff3c0" : "#5f7a99"); // glint
+      rect(c, X, y - 2, 1, 1, "#e2e5ec");
+      rect(c, X, y - 1, 1, 1, "#8b909d");
+      if ([3, 4, 12, 13, 21, 22].includes(i)) rect(c, X, y - 1, 1, 1, "#1c1f27"); // wheels
     }
-    // mast, yard and billowing sail
-    rect(c, x + 2, y - 22, 1, 22, "#2a1c10"); rect(c, x - 6, y - 20, 17, 1, "#5a3821");
-    rect(c, x - 5, y - 19, 15, 11, dark ? "#b9a98c" : "#f4ead2");
-    rect(c, x - 5, y - 19, 3, 11, "#ffffff30"); rect(c, x + 6, y - 19, 4, 11, "#3b241530");
-    rect(c, x + 8, y - 19, 2, 11, "#3b241530"); rect(c, x - 5, y - 9, 15, 1, "#3b241545");
-    rect(c, x - 5, y - 14, 15, 2, "#c2455a"); rect(c, x + 6, y - 14, 4, 2, "#8f2f42");
-    rect(c, x + 3, y - 23, 4, 2, "#c2455a");
+    // light from the upper left: each section darkens towards its far end
+    for (const [a, w] of [[1, 7], [9, 8], [18, 7]]) {
+      rect(c, x + a, y - 5, 1, 4, "#ffffff40");
+      rect(c, x + a + w - 2, y - 5, 2, 4, "#10142838");
+    }
+    rect(c, x + 2, y - 2, TRAM - 4, 1, "#10142818");
+    if (night) rect(c, x + TRAM, y - 3, 2, 2, "#fff6c455"); // headlight
   }
+  function train(c, x, y, night) {
+    rect(c, x + 2, y, TRAIN - 3, 1, "#00000080"); // shadow on the deck
+    tram(c, x, y, night);
+    tram(c, x + TRAM + 1, y, night);
+    rect(c, x + TRAM, y - 3, 1, 1, "#2a2e37"); // coupling
+    for (const d of [13, TRAM + 14]) { // pantographs
+      rect(c, x + d, y - 7, 1, 1, "#3a3e48"); rect(c, x + d - 2, y - 8, 5, 1, "#3a3e48");
+    }
+  }
+
+  // one boat at a time crosses the river; the next lap brings the next kind
+  const boatAt = (t) => {
+    const lap = W + 100, way = t / 130 + W * .35 + 40;
+    return { name: forcedBoat || Fleet.names[Math.floor(way / lap) % Fleet.names.length], x: (way % lap) - 50, y: hz + 9 + Math.round(Math.sin(t / 500)) };
+  };
 
   // lantern: lit when I'm online
   function lantern(c, lx, ly, lit, time) {
@@ -429,67 +462,6 @@ const Scene = (() => {
     }
   }
 
-  // jumping fish, facing right: D back, O body, L belly, T tail and fins, W/K eye
-  const FISH = [
-    "......TT.....",
-    "T...DDDDDD...",
-    "TT.DDOOODDDD.",
-    ".TTOOOOOOOWKD",
-    "TT.OOLLLOOOO.",
-    "T...LLLLLL...",
-    "......TT.....",
-  ];
-  const FISH_COLORS = { D: "#b4521c", O: "#f28c30", L: "#ffd590", T: "#d96a20", W: "#ffffff", K: "#1b1010" };
-  const SWIM = 700, AIR = 1100; // milliseconds under water and in the air
-
-  // every screen pixel looks up its colour in the turned sprite, which keeps the edges crisp
-  function fishAt(c, x, y, angle, dir, wag) {
-    const cos = Math.cos(angle), sin = Math.sin(angle);
-    for (let py = -8; py <= 8; py++)
-      for (let px = -8; px <= 8; px++) {
-        const sx = Math.round(px * cos + py * sin) + 6;
-        const bend = sx < 3 ? wag : 0; // the tail flaps
-        const sy = Math.round(-px * sin + py * cos) + 3 - bend;
-        const color = FISH_COLORS[FISH[sy]?.[sx]];
-        if (color) rect(c, x + px * dir, y + py, 1, 1, color);
-      }
-  }
-
-  function jumpingFish(t, time, moving) {
-    if (!moving) return (fish = null);
-    if (!fish) {
-      // the first jump comes soon, then only every 30 to 70 seconds
-      if (!nextFish) nextFish = t + 8000 + Math.random() * 12000;
-      if (t < nextFish) return;
-      nextFish = t + 30000 + Math.random() * 40000;
-      const dir = Math.random() < .5 ? -1 : 1;
-      fish = { x: 40 + Math.random() * (W - 80), y: hz + 16 + Math.random() * 18, dir, t, state: "swim" };
-    }
-    const age = t - fish.t;
-    if (age < SWIM) { // a shadow and a few bubbles show where it is coming from
-      const k = age / SWIM, x = fish.x - fish.dir * (1 - k) * 18;
-      oval(ctx, x, fish.y + 2, 6, 2, `rgba(3,14,26,${.55 * k})`);
-      oval(ctx, x - fish.dir * 7, fish.y + 2 + Math.round(Math.sin(t / 70)), 2, 1, `rgba(3,14,26,${.45 * k})`);
-      if (k > .5) rect(ctx, x + fish.dir * 4, fish.y - 1 - ((t / 60) % 4), 1, 1, "#cfeeffaa");
-      return;
-    }
-    if (fish.state === "swim") { fish.state = "air"; splash(fish.x, fish.y, 7); }
-    const k = (age - SWIM) / AIR, reach = 30, height = 26;
-    if (k >= 1) { splash(fish.x + fish.dir * reach, fish.y, 16); return (fish = null); }
-
-    const x = fish.x + fish.dir * reach * k, lift = Math.sin(Math.PI * k) * height, y = fish.y - lift;
-    const angle = Math.atan2(-Math.cos(Math.PI * k) * height * Math.PI, reach); // nose follows the arc
-    const wag = Math.sin(t / 55) > 0 ? 1 : -1;
-    const paint = (c) => fishAt(c, Math.round(x), Math.round(y), angle, fish.dir, wag);
-    oval(ctx, x, fish.y + 4, Math.round(8 - lift / 6), 1, `rgba(0,8,16,${.6 - lift / height * .35})`); // shadow
-    mirror(time, fish.y + 4, Math.round(lift) + 10, paint, 1, height * 2.2);
-    paint(ctx);
-    for (let n = 1; n <= 4; n++) { // drops falling off the tail
-      const b = k - n * .06;
-      if (b > 0) rect(ctx, fish.x + fish.dir * (reach * b - 4), fish.y - Math.sin(Math.PI * b) * height + n * n * .7, 1, 2, "#cfeeffcc");
-    }
-  }
-
   function draw(t, state, hour, moving, pointer, hover) {
     const time = moving ? t : 0;
     const p = drawLand(time, state, hour);
@@ -517,6 +489,7 @@ const Scene = (() => {
 
     // where everything floating is, this frame
     const boat = boatAt(time);
+    sailing = boat;
     const [lx, ly] = [spots.lantern[0] * W, spots.lantern[1] * H];
     const lit = state.online && !(t < flicker && Math.floor(t / 70) % 2);
     const [rx, ry] = [spots.radio[0] * W, spots.radio[1] * H];
@@ -525,7 +498,8 @@ const Scene = (() => {
     const paintDuck = (c) => c.drawImage(duck.img, Math.round(duck.x) - 8, Math.round(duck.y) - 9);
 
     // reflections and soft shadows go first: ripples and objects are drawn over them
-    mirror(time, boat.y + 4, 24, (c) => rabelo(c, boat, dark));
+    const paintBoat = (c) => Fleet.paint(boat.name, c, Math.round(boat.x), boat.y, dark);
+    mirror(time, boat.y + 4, 36, paintBoat, 1, 44);
     mirror(time, ly + 3, 42, (c) => lantern(c, lx, ly, lit, time), 0, 80); // no wobble: a thin post turns into squiggles
     if (lit) for (const [r, a] of [[13, "0c"], [9, "12"], [5, "1c"]]) oval(ctx, lx, ly + 35, r, r - 2, "#ffd36b" + a);
     mirror(time, ry + 3, 28, (c) => radio(c, rx, ry, beat));
@@ -547,17 +521,18 @@ const Scene = (() => {
       const s = (t - d.t) / 1000;
       rect(ctx, d.x + d.vx * s, d.y + d.vy * s + 90 * s * s, 1, 2, "#cfeeff");
     }
-    oval(ctx, boat.x + 1, boat.y + 4, 17, 2, "#0005");
+    oval(ctx, boat.x + 3, boat.y + 5, 24, 3, "#0004"); oval(ctx, boat.x + 2, boat.y + 4, 19, 2, "#0006");
+    Fleet.wake(ctx, boat.name, time, Math.round(boat.x), boat.y);
     oval(ctx, rx + 1, ry + 3, 21, 2, "#0005");
     if (duck) oval(ctx, duck.x, duck.y + 2, 7, 1, "#0005");
-    rabelo(ctx, boat, dark);
+    paintBoat(ctx);
 
     for (const name of ["hello", "about", "projects", "github"]) {
       const [fx, fy] = spots[name];
       pad(Math.round(fx * W), Math.round(fy * H) + bob(name, time), 17, name !== "hello", hover === name, time);
     }
 
-    jumpingFish(t, time, moving);
+    Fish.draw(t, moving, { ctx, W, hz, dark, oval, mirror, splash, nearestFly: (x, y, range, now) => api.nearestFly(x, y, range, state.uniques, now) });
 
     // drawn before the lantern, radio and reeds, so the duck swims behind them
     if (duck) paintDuck(ctx);
@@ -643,10 +618,18 @@ const Scene = (() => {
       notes.push({ t: t + i * 60, dx: Math.random() - .5, c: ["#ff9ecb", "#ffe08a", "#9fd8ff"][Math.floor(Math.random() * 3)] });
   }
 
-  return {
+  const api = {
     resize, draw, drawEffects, bob, splash,
     setDuck: (d) => (duck = d),
     setFroge: (f) => (froge = f),
+    pokeFish: (x, y) => Fish.poke(x, y),
+    // the boat or monument under a point, if any
+    pick(x, y) {
+      if (sailing && Math.abs(x - sailing.x) < 21 && y > sailing.y - 30 && y < sailing.y + 6) return sailing.name;
+      return places.find((a) => x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h)?.key || null;
+    },
+    sendFish: (name, mode) => Fish.send(name, now(), W, hz, mode),
+    setBoat: (name) => (forcedBoat = name),
     notes: () => note(now(), true),
     flickerLantern: () => (flicker = now() + 600),
     shootingStar: (x, y) => (shooting = { x, y, t: now() }),
@@ -661,4 +644,5 @@ const Scene = (() => {
       return best;
     },
   };
+  return api;
 })();
