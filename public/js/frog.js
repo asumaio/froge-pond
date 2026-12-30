@@ -130,7 +130,7 @@ function drawFrog(t, air) {
   const look = (d) => (Math.abs(d) < 8 ? 0 : Math.sign(d));
   const outfit = Events.LIST[state.event] || {};
   const s = {
-    hat: outfit.hat && (!hat || hat === "captain") ? outfit.hat : hat, // the day's hat, unless the duck gave him another
+    hat: outfit.hat && !hat ? outfit.hat : hat, // the day's hat, unless the duck gave him another
     prop: outfit.prop,
     blow: outfit.prop === "blower" && fx.checked && Math.floor(t / 800) % 3 === 0,
     asleep: !state.online && !state.happy && !state.fireworks,

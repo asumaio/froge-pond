@@ -19,11 +19,10 @@ if (["localhost", "127.0.0.1"].includes(location.hostname) || new URLSearchParam
   };
   $("#demo-scarf").onchange = (e) => { state.forceCold = e.target.value; applyReal(); };
   $("#demo-hat").onchange = (e) => { if (e.target.value) hat = e.target.value === "none" ? null : e.target.value; };
-  $("#demo-album").onchange = (e) => Album.preview(e.target.value);
   for (const [key, [title]] of Object.entries(INFO)) $("#demo-card").add(new Option(title, key));
-  $("#demo-card").onchange = (e) => { if (e.target.value) showInfo(e.target.value, true); e.target.value = ""; };
+  $("#demo-card").onchange = (e) => { if (e.target.value) showInfo(e.target.value); e.target.value = ""; };
   $("#demo-surprise").onchange = (e) => {
-    const surprise = { duck: sendDuck, frogs: frogRain, star: () => Scene.shootingStar(layout.W * .3, layout.hz * .25), game: () => $("#play").click() }[e.target.value];
+    const surprise = { duck: sendDuck, frogs: frogRain, star: () => Scene.shootingStar(layout.W * .3, layout.hz * .25) }[e.target.value];
     surprise?.();
     e.target.value = "";
   };

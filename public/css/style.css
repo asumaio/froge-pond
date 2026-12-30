@@ -121,73 +121,37 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
   .hud.left .wood { max-width: 45vw; width: auto; }
   .wood { padding: 4px 8px; }
   .clock { font-size: 11px; }
+  .hud-buttons a { width: 34px; height: 32px; }
   .tag { max-width: 42vw; }
 }
 
-#play, #album-open, #game button:not(.fly):not(.fly-points) {
-  font: inherit; color: #ffe08a; cursor: pointer;
-  background: #6b4429; border: 3px solid #3b2415; box-shadow: inset 0 0 0 2px #8d5f3a, 3px 3px 0 #0006;
-  padding: 2px 10px;
+.hud-buttons { display: flex; gap: 10px; margin-top: 10px; }
+/* little blocks: lit from the top left, with a thick front edge that sinks when pressed */
+.hud-buttons a {
+  display: flex; align-items: center; justify-content: center; width: 36px; height: 34px; position: relative; z-index: 3;
+  border: 2px solid var(--edge); border-radius: 3px; background: var(--mid);
+  box-shadow: inset 1px 1px 0 var(--shine), 0 2px 0 var(--edge), 2px 4px 0 #0003;
+  transition: translate .08s steps(2), box-shadow .08s steps(2);
 }
-.hud-buttons { display: flex; gap: 8px; margin-top: 10px; }
-#play, #album-open { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 7px; position: relative; z-index: 3; }
-#kofi {
-  display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 10px; position: absolute; left: 16px; bottom: 14px; z-index: 4; /* its own corner of the pond */
-  color: #3b2415; text-decoration: none; white-space: nowrap; /* light wood, to stand out from the darker buttons */
-  background: #d9a566; border: 3px solid #3b2415; box-shadow: inset 0 0 0 2px #f3cd92, 3px 3px 0 #0006;
-}
-#kofi:hover, #kofi:focus-visible { background: #ffe08a; }
-#info-new { font-weight: bold; color: #2f6b3a; opacity: 1; }
-#info-new[hidden] { display: none; }
-#album {
-  position: absolute; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: min(640px, calc(100% - 32px)); max-height: 86%; overflow: auto;
-  background: #f4ead2; color: #2a1c10;
-  border: 4px solid #2a1c10; box-shadow: 8px 8px 0 #0007;
-  padding: 16px 20px; animation: fade .2s steps(4);
-}
-#album[hidden] { display: none; }
-#album .close { background: none; border: 0; font-family: inherit; cursor: pointer; line-height: 1; }
-#album h3 { margin: 10px 0 4px; font-size: 1em; text-transform: uppercase; color: #7a6650; }
-#album ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
-#album li { border: 2px solid #2a1c10; background: #fff6dc; }
-#album li button { display: block; width: 100%; font: inherit; text-align: left; color: inherit; background: none; border: 0; padding: 2px 8px; cursor: pointer; }
-#album li button:hover, #album li button:focus-visible { background: #ffe08a; }
-#album li.unknown { border-style: dashed; background: none; padding: 2px 8px; opacity: .65; }
-@media (prefers-reduced-motion: reduce) { #album { animation: none; } }
+.hud-buttons a:hover, .hud-buttons a:focus-visible { filter: brightness(1.12); translate: 0 -1px; }
+.hud-buttons a:active { translate: 0 2px; box-shadow: inset 1px 1px 0 var(--shine); }
+.hud-buttons svg { width: 28px; height: 28px; filter: drop-shadow(1px 1px 0 #0003); }
+#kofi { --edge: #3b2415; --mid: #d9a566; --shine: #fbe0ae; }
+#discord { --edge: #1c2062; --mid: #5865f2; --shine: #aab2ff; }
+#kofi .steam { animation: steam 1.8s steps(4, end) infinite; }
+#kofi .late { animation-delay: -.9s; }
+@keyframes steam { from { opacity: 0; transform: translate(0, 1px); } 25% { opacity: 1; } 50% { transform: translate(1px, -1px); } to { opacity: 0; transform: translate(0, -3px); } }
+#discord svg { animation: hop 3s steps(1) infinite; }
+#discord .eyes { animation: blink 3s steps(1) infinite; transform-origin: 15px 15px; }
+@keyframes hop { 0% { translate: 0; } 80% { translate: 0 -3px; } 88% { translate: 0; } }
+@keyframes blink { 0% { transform: none; } 45% { transform: scaleY(.34); } 50% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #kofi .steam, #discord svg, #discord .eyes { animation: none; } }
 #countdown {
   position: absolute; top: 34%; width: 100%; z-index: 4; text-align: center; pointer-events: none;
   font: 72px "Press Start 2P", monospace; color: #ffe08a; text-shadow: 5px 5px 0 #1b1230;
 }
 #countdown[hidden], #newyear[hidden] { display: none; }
 #newyear { color: #ffe08a; }
-
-#game { position: absolute; inset: 0; z-index: 8; background: #070a1ea6; cursor: crosshair; touch-action: none; user-select: none; overflow: hidden; }
-#game[hidden], #game-end[hidden] { display: none; }
-#game-field { position: absolute; inset: 0; }
-.game-bar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 2; }
-.game-bar b { display: inline-block; min-width: 2ch; }
-.game-bar button { margin-left: 8px; }
-/* a generous touch area around a small light */
-.fly { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; background: none; border: 0; padding: 0; cursor: crosshair; }
-.fly::after {
-  content: ""; position: absolute; left: 22px; top: 22px; width: 8px; height: 8px; background: #f0ffaa;
-  box-shadow: 0 0 0 4px #d6ff6e55, 0 0 16px 8px #d6ff6e55;
-}
-.fly.golden::after { background: #fff3c4; box-shadow: 0 0 0 5px #ffb02e99, 0 0 20px 10px #ffb02e77; }
-.fly-points { position: absolute; left: -26px; top: -26px; width: 52px; text-align: center; color: #ffe08a; font-size: 26px; pointer-events: none; animation: rise .6s ease-out forwards; }
-@keyframes rise { to { translate: 0 -30px; opacity: 0; } }
-#game-end {
-  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px));
-  background: #f4ead2; color: #2a1c10; border: 4px solid #2a1c10; box-shadow: 8px 8px 0 #0007; padding: 18px; text-align: center; cursor: auto;
-}
-#game-end p { margin-bottom: 10px; }
-
-/* narrow screens: just the cup, above the hint */
-@media (max-width: 700px) {
-  #kofi { left: 8px; bottom: 40px; padding: 0 7px; }
-  #kofi span { display: none; }
-}
 
 /* phones held sideways: fit the whole pond on screen */
 @media (max-height: 500px) {
@@ -199,10 +163,8 @@ h2 { font-size: 14px; margin-bottom: 12px; color: #2f6b3a; }
   .clock { font-size: 11px; margin: 3px 0; }
   .hint { display: none; }
   .hud-buttons { margin-top: 4px; }
-  #play, #album-open { height: 34px; padding: 0 5px; }
-  #kofi { height: 34px; padding: 0 6px; left: 8px; bottom: 8px; }
-  #kofi span { display: none; }
-  .hud-buttons svg, #kofi svg { width: 22px; height: 22px; }
+  .hud-buttons a { width: 32px; height: 30px; }
+  .hud-buttons svg { width: 24px; height: 24px; }
   #countdown { font-size: 48px; }
 }
 
